@@ -42,6 +42,18 @@ export const StoryModal = ({ story, onClose }) => {
     return story.title_ru;
   };
 
+  const getStoryDesc = () => {
+    if (lang === 'tj') return story.desc;
+    if (lang === 'en') return story.desc_en || story.desc;
+    return story.desc_ru || story.desc;
+  };
+
+  const getStoryTime = () => {
+    if (lang === 'tj') return story.time_tj || story.time;
+    if (lang === 'en') return story.time_en || story.time;
+    return story.time_ru || story.time;
+  };
+
   return (
     <div className="story-viewer-modal open" role="dialog" aria-modal="true">
       <div className="story-viewer-backdrop" onClick={onClose}></div>
@@ -64,7 +76,7 @@ export const StoryModal = ({ story, onClose }) => {
                 <span className="story-author-name">gym.asadullo.gulomov</span>
                 <i className="fa-solid fa-circle-check verified-icon"></i>
               </div>
-              <span className="story-time-ago">{story.time}</span>
+              <span className="story-time-ago">{getStoryTime()}</span>
             </div>
           </div>
 
@@ -87,7 +99,7 @@ export const StoryModal = ({ story, onClose }) => {
         {/* Caption & Actions */}
         <div className="story-viewer-footer">
           <h4 className="story-footer-title">{getStoryTitle()}</h4>
-          <p className="story-footer-desc">{story.desc}</p>
+          <p className="story-footer-desc">{getStoryDesc()}</p>
 
           <a
             href={story.instaUrl}

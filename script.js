@@ -19,7 +19,7 @@
       nav7: "Контакты",
       nav_insta_btn: "Наш Instagram",
       hero_label: "ГОСУДАРСТВЕННАЯ ГИМНАЗИЯ • ДУШАНБЕ",
-      hero_h1: "Место,<br><span>где знания</span><br>становятся будущим.",
+      hero_h1: "Место, <span>где знания</span><br>становятся будущим.",
       hero_p: "Гимназия имени Асадулло Гуломова — пространство академического лидерства, нравственного воспитания и современных инноваций в самом сердце Душанбе.",
       hero_more: "Узнать больше",
       hero_life: "Жизнь гимназии",
@@ -140,7 +140,7 @@
       nav7: "Тамос",
       nav_insta_btn: "Instagram-и мо",
       hero_label: "ГИМНАЗИЯИ ДАВЛАТӢ • ДУШАНБЕ",
-      hero_h1: "Ҷое,<br><span>ки дониш</span><br>ба оянда табдил меёбад.",
+      hero_h1: "Ҷое, <span>ки дониш</span><br>ба оянда табдил меёбад.",
       hero_p: "Гимназияи ба номи Асадулло Ғуломов — маркази пешсафии таълимӣ, тарбияи баланди маънавӣ ва навовариҳои муосир дар қалби пойтахт.",
       hero_more: "Маълумоти бештар",
       hero_life: "Ҳаёти гимназия",
@@ -261,7 +261,7 @@
       nav7: "Contacts",
       nav_insta_btn: "Our Instagram",
       hero_label: "PRESTIGIOUS PUBLIC GYMNASIUM • DUSHANBE",
-      hero_h1: "The place<br><span>where knowledge</span><br>shapes the future.",
+      hero_h1: "The place <span>where knowledge</span><br>shapes the future.",
       hero_p: "Asadullo Gulomov Gymnasium is an institution where rigorous academics, personal integrity, modern innovation, and aspiration for excellence come together.",
       hero_more: "Learn More",
       hero_life: "School Life",
@@ -371,7 +371,11 @@
   const storiesDatabase = {
     1: {
       media: "images/insta_school_1.jpg",
-      time: "7 Октября 2026",
+      time: {
+        ru: "7 Октября 2026",
+        tj: "7 Октябри 2026",
+        en: "October 7, 2026"
+      },
       instaUrl: "https://www.instagram.com/p/DeL5_DJzo-W/",
       title: {
         ru: "День государственного языка в гимназии",
@@ -381,12 +385,16 @@
       desc: {
         ru: "В Гимназии имени Асадулло Гуломова отметили День государственного языка с глубоким уважением к национальному языку и культуре.",
         tj: "Дар Гимназияи ба номи Асадулло Ғуломов Рӯзи забони давлатии Ҷумҳурии Тоҷикистон бо арҷгузорӣ ба забони тоҷикӣ таҷлил гардид.",
-        en: "Celebration of the State Language Day with cultural and literary honors at Asadullo Gulomov Gymnasium."
+        en: "Celebration of the State Language Day with cultural and literary honors at Asadullo Гуломов Gymnasium."
       }
     },
     2: {
       media: "images/insta_school_3.jpg",
-      time: "6 Октября 2026",
+      time: {
+        ru: "6 Октября 2026",
+        tj: "6 Октябри 2026",
+        en: "October 6, 2026"
+      },
       instaUrl: "https://www.instagram.com/p/DeKAjqkTMpl/",
       title: {
         ru: "Торжественное чествование учителей",
@@ -401,7 +409,11 @@
     },
     3: {
       media: "images/insta_school_4.jpg",
-      time: "4 Октября 2026",
+      time: {
+        ru: "4 Октября 2026",
+        tj: "4 Октябри 2026",
+        en: "October 4, 2026"
+      },
       instaUrl: "https://www.instagram.com/p/DeGZ3IyTyc6/",
       title: {
         ru: "Поздравление от учеников 11 «А» класса",
@@ -416,7 +428,11 @@
     },
     4: {
       media: "images/insta_school_5.jpg",
-      time: "4 Октября 2026",
+      time: {
+        ru: "4 Октября 2026",
+        tj: "4 Октябри 2026",
+        en: "October 4, 2026"
+      },
       instaUrl: "https://www.instagram.com/p/DeGXDteTBUE/",
       title: {
         ru: "Преданность гимназии и наставникам — 11 «Г»",
@@ -431,7 +447,11 @@
     },
     5: {
       media: "images/insta_school_6.jpg",
-      time: "4 Октября 2026",
+      time: {
+        ru: "4 Октября 2026",
+        tj: "4 Октябри 2026",
+        en: "October 4, 2026"
+      },
       instaUrl: "https://www.instagram.com/p/DeF7p3tzmVX/",
       title: {
         ru: "Национальные праздники и молодёжь",
@@ -446,7 +466,11 @@
     },
     6: {
       media: "images/ass11.jpeg",
-      time: "2026",
+      time: {
+        ru: "2026",
+        tj: "2026",
+        en: "2026"
+      },
       instaUrl: "https://www.instagram.com/gym.asadullo.gulomov/",
       title: {
         ru: "Научные достижения и олимпиады",
@@ -654,14 +678,29 @@
   const storyDesc = document.getElementById("storyDesc");
   const storyTime = document.getElementById("storyTime");
   const storyInstaLink = document.getElementById("storyInstaLink");
+  const storyContainer = document.querySelector(".story-viewer-container");
   let storyInterval = null;
+  let currentStoryId = 1;
+  const totalStories = Object.keys(storiesDatabase).length;
+  let isStoryPaused = false;
+  let storyElapsed = 0;
+  const storyDuration = 7000;
 
   function openStory(id) {
-    const data = storiesDatabase[id];
+    const numericId = parseInt(id, 10);
+    const data = storiesDatabase[numericId];
     if (!data || !storyModal) return;
 
+    currentStoryId = numericId;
     storyImage.src = data.media;
-    storyTime.textContent = data.time;
+
+    // Support multi-language dates
+    if (typeof data.time === "object") {
+      storyTime.textContent = data.time[currentLang] || data.time.ru;
+    } else {
+      storyTime.textContent = data.time || "";
+    }
+
     storyTitle.textContent = data.title[currentLang] || data.title.ru;
     storyDesc.textContent = data.desc[currentLang] || data.desc.ru;
     storyInstaLink.href = data.instaUrl;
@@ -672,15 +711,21 @@
     document.body.style.overflow = "hidden";
 
     if (storyInterval) clearInterval(storyInterval);
-    const start = Date.now();
-    const duration = 7000; // 7 seconds per story
+    storyElapsed = 0;
+    isStoryPaused = false;
 
     storyInterval = setInterval(() => {
-      const elapsed = Date.now() - start;
-      const pct = Math.min(100, (elapsed / duration) * 100);
+      if (isStoryPaused) return;
+      storyElapsed += 40;
+      const pct = Math.min(100, (storyElapsed / storyDuration) * 100);
       storyProgress.style.width = pct + "%";
-      if (elapsed >= duration) {
-        closeStory();
+      if (storyElapsed >= storyDuration) {
+        clearInterval(storyInterval);
+        if (currentStoryId < totalStories) {
+          openStory(currentStoryId + 1);
+        } else {
+          closeStory();
+        }
       }
     }, 40);
   }
@@ -692,6 +737,38 @@
     storyModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     if (storyImage) storyImage.src = "";
+    isStoryPaused = false;
+  }
+
+  // Tap-to-pause (Instagram-like press and hold) and side tap to switch
+  if (storyContainer) {
+    const pauseStory = () => { isStoryPaused = true; };
+    const resumeStory = () => { isStoryPaused = false; };
+
+    storyContainer.addEventListener("mousedown", pauseStory);
+    storyContainer.addEventListener("mouseup", resumeStory);
+    storyContainer.addEventListener("touchstart", pauseStory, { passive: true });
+    storyContainer.addEventListener("touchend", resumeStory, { passive: true });
+
+    // Click left 30% for previous, right 70% for next story
+    storyContainer.addEventListener("click", e => {
+      if (e.target.closest("#storyCloseBtn") || e.target.closest("#storyInstaLink")) {
+        return;
+      }
+      const rect = storyContainer.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      if (clickX < rect.width * 0.3) {
+        if (currentStoryId > 1) {
+          openStory(currentStoryId - 1);
+        }
+      } else {
+        if (currentStoryId < totalStories) {
+          openStory(currentStoryId + 1);
+        } else {
+          closeStory();
+        }
+      }
+    });
   }
 
   document.querySelectorAll(".story-circle-item").forEach(btn => {
@@ -741,6 +818,45 @@
     if (e.key === "Escape") {
       if (storyModal && storyModal.classList.contains("open")) closeStory();
       if (lightboxModal && lightboxModal.classList.contains("open")) closeLightbox();
+      if (navMenu && navMenu.classList.contains("open")) {
+        navMenu.classList.remove("open");
+        menuBtn?.classList.remove("active");
+        document.body.classList.remove("menu-open");
+      }
+    }
+    if (storyModal && storyModal.classList.contains("open")) {
+      if (e.key === "ArrowRight" && currentStoryId < totalStories) {
+        openStory(currentStoryId + 1);
+      } else if (e.key === "ArrowLeft" && currentStoryId > 1) {
+        openStory(currentStoryId - 1);
+      }
+    }
+  });
+
+  // Close mobile drawer on outside click
+  document.addEventListener("click", e => {
+    if (navMenu && navMenu.classList.contains("open")) {
+      if (!navMenu.contains(e.target) && menuBtn && !menuBtn.contains(e.target)) {
+        navMenu.classList.remove("open");
+        menuBtn.classList.remove("active");
+        document.body.classList.remove("menu-open");
+      }
+    }
+  });
+
+  // Keyboard activation for role="button" elements
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        activeEl.getAttribute("role") === "button" &&
+        activeEl.tagName !== "BUTTON" &&
+        activeEl.tagName !== "A"
+      ) {
+        e.preventDefault();
+        activeEl.click();
+      }
     }
   });
 
