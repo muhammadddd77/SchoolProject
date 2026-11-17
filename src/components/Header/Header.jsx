@@ -46,7 +46,7 @@ export const Header = () => {
           <a href="#director" onClick={closeMenu}>{t('nav2')}</a>
           <a href="#values" onClick={closeMenu}>{t('nav3')}</a>
           <a href="#life" onClick={closeMenu}>{t('nav4')}</a>
-          <a href="#instagram" onClick={closeMenu}>{t('nav_insta')}</a>
+          <a className="nav-instagram-link" href="#instagram" onClick={closeMenu}>{t('nav_insta')}</a>
           <a href="#achievements" onClick={closeMenu}>{t('nav5')}</a>
           <a href="#gallery" onClick={closeMenu}>{t('nav6')}</a>
           <a href="#contacts" onClick={closeMenu}>{t('nav7')}</a>
@@ -89,7 +89,7 @@ export const Header = () => {
         <div className="header-actions">
           {/* Direct Instagram Header Button */}
           <a
-            className="nav-insta-pill"
+            className="nav-insta-pill header-instagram-action"
             href="https://www.instagram.com/gym.asadullo.gulomov/"
             target="_blank"
             rel="noopener noreferrer"

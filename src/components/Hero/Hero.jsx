@@ -39,7 +39,7 @@ export const Hero = () => {
 
             {/* High-visibility direct Instagram button */}
             <a
-              className="button instagram"
+              className="button instagram hero-instagram-action"
               href="https://www.instagram.com/gym.asadullo.gulomov/"
               target="_blank"
               rel="noopener noreferrer"

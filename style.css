@@ -378,7 +378,7 @@ button {
 .hero-content {
   position: relative;
   z-index: 2;
-  width: 100%;
+  /* Keep the shared .container width and centered side margins. */
   padding: 135px 0 85px;
   display: grid;
   grid-template-columns: 1.05fr 0.78fr;
@@ -562,39 +562,12 @@ button {
   min-width: 0;
 }
 
-/* Glowing ring behind the arch image */
-.hero-image-wrap::before {
-  content: "";
-  position: absolute;
-  inset: -18px -22px;
-  border-radius: 280px 280px 48px 48px;
-  background: radial-gradient(ellipse at 50% 30%, rgba(214, 173, 88, 0.22) 0%, rgba(214, 173, 88, 0.07) 50%, transparent 75%);
-  filter: blur(28px);
-  z-index: 0;
-  pointer-events: none;
-  animation: heroGlow 6s ease-in-out infinite alternate;
-}
-
-/* Decorative frame ring outside the arch */
-.hero-image-wrap::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 268px 268px 36px 36px;
-  border: 1.5px solid rgba(214, 173, 88, 0.28);
-  pointer-events: none;
-  z-index: 3;
-}
-
-@keyframes heroGlow {
-  from { opacity: 0.7; transform: scale(0.98); }
-  to   { opacity: 1;   transform: scale(1.02); }
-}
-
 .hero-image {
   position: relative;
+  isolation: isolate;
   width: 100%;
-  height: 580px;
+  height: clamp(360px, 40vw, 520px);
+  max-height: calc(100vh - 180px);
   overflow: hidden;
   border: 2px solid rgba(214, 173, 88, 0.4);
   border-radius: 260px 260px 28px 28px;
@@ -607,9 +580,13 @@ button {
 }
 
 .hero-image img {
+  position: relative;
+  z-index: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -617,19 +594,17 @@ button {
   transform: scale(1.04);
 }
 
-.hero-image-wrap:hover::before {
-  opacity: 1;
-  filter: blur(20px);
-}
-
 .image-gradient {
   position: absolute;
+  z-index: 1;
   inset: 0;
+  pointer-events: none;
   background: linear-gradient(transparent 45%, rgba(1, 8, 18, 0.92));
 }
 
 .hero-photo-caption {
   position: absolute;
+  z-index: 2;
   left: 28px;
   right: 28px;
   bottom: 28px;
@@ -654,6 +629,7 @@ button {
 
 .hero-card {
   position: absolute;
+  z-index: 4;
   left: -35px;
   bottom: 45px;
   max-width: 290px;
@@ -2715,6 +2691,16 @@ button {
   transition-delay: 0.18s;
 }
 
+/* Instagram shortcuts stay available in the mobile experience only. */
+@media (min-width: 951px) {
+  .nav-instagram-link,
+  .header-instagram-action,
+  .hero-instagram-action,
+  .floating-insta {
+    display: none !important;
+  }
+}
+
 /* ==========================================================================
    RESPONSIVE DESIGN (TABLET 950PX)
    ========================================================================== */
@@ -2989,17 +2975,6 @@ button {
       0 20px 60px rgba(0,0,0,0.5),
       0 0 0 1px rgba(214, 173, 88, 0.14),
       0 -5px 25px rgba(214, 173, 88, 0.07) inset;
-  }
-
-  .hero-image-wrap::after {
-    border-radius: 152px 152px 28px 28px;
-    inset: -5px;
-    border-color: rgba(214, 173, 88, 0.22);
-  }
-
-  .hero-image-wrap::before {
-    inset: -14px -18px;
-    border-radius: 160px 160px 40px 40px;
   }
 
   .hero-photo-caption {
@@ -4123,14 +4098,6 @@ body,
   box-shadow:
     0 30px 80px rgba(6, 23, 47, 0.18),
     0 0 0 1px rgba(6, 23, 47, 0.08);
-}
-
-[data-theme="light"] .hero-image-wrap::after {
-  border-color: rgba(6, 23, 47, 0.18);
-}
-
-[data-theme="light"] .hero-image-wrap::before {
-  background: radial-gradient(ellipse at 50% 30%, rgba(139, 90, 0, 0.14) 0%, rgba(139, 90, 0, 0.04) 50%, transparent 75%);
 }
 
 [data-theme="light"] .hero-desc {

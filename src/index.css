@@ -185,6 +185,12 @@ button {
   color: var(--gold2);
 }
 
+/* Instagram shortcuts are kept for the mobile experience only. */
+.nav-instagram-link,
+.header-instagram-action {
+  display: none;
+}
+
 .nav-mobile-actions {
   display: none;
 }
@@ -349,12 +355,18 @@ button {
 .hero-content {
   position: relative;
   z-index: 2;
-  width: 100%;
+  width: min(1200px, calc(100% - clamp(48px, 6vw, 96px)));
+  margin-inline: auto;
   padding: 135px 0 85px;
   display: grid;
   grid-template-columns: 1.05fr .78fr;
   gap: 75px;
   align-items: center;
+}
+
+.hero-text,
+.hero-image-wrap {
+  min-width: 0;
 }
 
 .hero-admission-badge {
@@ -412,6 +424,7 @@ button {
   margin: 20px 0;
   font: 800 clamp(42px, 5.5vw, 80px)/1.04 "Manrope", sans-serif;
   letter-spacing: -2px;
+  overflow-wrap: anywhere;
 }
 
 .hero h1 span {
@@ -494,6 +507,10 @@ button {
   box-shadow: var(--insta-hover-shadow);
 }
 
+.hero-instagram-action {
+  display: none;
+}
+
 .hero-bottom {
   margin-top: 48px;
   display: flex;
@@ -550,8 +567,9 @@ button {
 .hero-image {
   position: relative;
   width: 100%;
-  height: 580px;
+  height: clamp(460px, 48vw, 580px);
   overflow: hidden;
+  isolation: isolate;
   border: 2px solid rgba(214, 173, 88, 0.4);
   border-radius: 260px 260px 28px 28px;
   background: #091a31;
@@ -563,9 +581,12 @@ button {
 }
 
 .hero-image img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   transition: transform 1.2s cubic-bezier(.16, 1, .3, 1);
 }
 
@@ -582,6 +603,8 @@ button {
   position: absolute;
   inset: 0;
   background: linear-gradient(transparent 45%, rgba(1, 8, 18, 0.92));
+  pointer-events: none;
+  z-index: 1;
 }
 
 .hero-photo-caption {
@@ -589,6 +612,7 @@ button {
   left: 28px;
   right: 28px;
   bottom: 28px;
+  z-index: 2;
 }
 
 .hero-photo-caption span {
@@ -610,6 +634,7 @@ button {
   position: absolute;
   left: -35px;
   bottom: 45px;
+  z-index: 4;
   max-width: 290px;
   padding: 18px;
   display: flex;
@@ -2066,7 +2091,7 @@ button {
   border-radius: 50%;
   background: var(--insta-grad);
   color: white;
-  display: grid;
+  display: none;
   place-items: center;
   font-size: 26px;
   box-shadow: 0 10px 30px rgba(220, 39, 67, 0.45);
@@ -2541,6 +2566,19 @@ button {
     width: min(100% - 34px, 720px);
   }
 
+  .hero-content {
+    width: min(720px, calc(100% - 34px));
+  }
+
+  .nav-instagram-link,
+  .hero-instagram-action {
+    display: inline-flex;
+  }
+
+  .floating-insta {
+    display: grid;
+  }
+
   .nav-menu {
     position: fixed;
     top: 0;
@@ -2749,6 +2787,7 @@ button {
   /* ── HERO ── */
   .hero-content {
     padding: 88px 0 40px;
+    width: calc(100% - 28px);
     gap: 28px;
     grid-template-columns: 1fr;
   }
