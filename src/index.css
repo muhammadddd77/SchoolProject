@@ -415,9 +415,13 @@ button {
 }
 
 .hero h1 span {
-  display: block;
+  display: inline;
+  background: linear-gradient(135deg, #f3d993 0%, #d6ad58 55%, #f9e9a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
-  -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.65);
+  filter: drop-shadow(0 0 24px rgba(214, 173, 88, 0.45));
 }
 
 .hero-desc {
@@ -514,15 +518,48 @@ button {
   min-width: 0;
 }
 
+/* Glowing ring behind the arch image */
+.hero-image-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -18px -22px;
+  border-radius: 280px 280px 48px 48px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(214, 173, 88, 0.22) 0%, rgba(214, 173, 88, 0.07) 50%, transparent 75%);
+  filter: blur(28px);
+  z-index: 0;
+  pointer-events: none;
+  animation: heroGlow 6s ease-in-out infinite alternate;
+}
+
+/* Decorative frame ring outside the arch */
+.hero-image-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 268px 268px 36px 36px;
+  border: 1.5px solid rgba(214, 173, 88, 0.28);
+  pointer-events: none;
+  z-index: 3;
+}
+
+@keyframes heroGlow {
+  from { opacity: 0.7; transform: scale(0.98); }
+  to   { opacity: 1;   transform: scale(1.02); }
+}
+
 .hero-image {
   position: relative;
   width: 100%;
   height: 580px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(214, 173, 88, 0.4);
   border-radius: 260px 260px 28px 28px;
   background: #091a31;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(214, 173, 88, 0.12),
+    0 -8px 40px rgba(214, 173, 88, 0.08) inset;
+  z-index: 1;
 }
 
 .hero-image img {
@@ -534,6 +571,11 @@ button {
 
 .hero-image-wrap:hover .hero-image img {
   transform: scale(1.04);
+}
+
+.hero-image-wrap:hover::before {
+  opacity: 1;
+  filter: blur(20px);
 }
 
 .image-gradient {
@@ -2760,7 +2802,22 @@ button {
   .hero-image {
     height: 300px;
     border-radius: 140px 140px 20px 20px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    border-color: rgba(214, 173, 88, 0.45);
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.5),
+      0 0 0 1px rgba(214, 173, 88, 0.14),
+      0 -5px 25px rgba(214, 173, 88, 0.07) inset;
+  }
+
+  .hero-image-wrap::after {
+    border-radius: 152px 152px 28px 28px;
+    inset: -5px;
+    border-color: rgba(214, 173, 88, 0.22);
+  }
+
+  .hero-image-wrap::before {
+    inset: -14px -18px;
+    border-radius: 160px 160px 40px 40px;
   }
 
   .hero-photo-caption {
@@ -3832,8 +3889,27 @@ body,
 }
 
 [data-theme="light"] .hero h1 span {
-  -webkit-text-stroke: 1.2px #06172f;
+  background: linear-gradient(135deg, #8b5a00 0%, #c9890a 50%, #6b4400 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
+  filter: drop-shadow(0 0 12px rgba(139, 90, 0, 0.3));
+}
+
+[data-theme="light"] .hero-image {
+  border-color: rgba(6, 23, 47, 0.35);
+  box-shadow:
+    0 30px 80px rgba(6, 23, 47, 0.18),
+    0 0 0 1px rgba(6, 23, 47, 0.08);
+}
+
+[data-theme="light"] .hero-image-wrap::after {
+  border-color: rgba(6, 23, 47, 0.18);
+}
+
+[data-theme="light"] .hero-image-wrap::before {
+  background: radial-gradient(ellipse at 50% 30%, rgba(139, 90, 0, 0.14) 0%, rgba(139, 90, 0, 0.04) 50%, transparent 75%);
 }
 
 [data-theme="light"] .hero-desc {
