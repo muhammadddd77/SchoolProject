@@ -547,6 +547,15 @@
   }
 
   // --- REVEAL ANIMATIONS (INTERSECTION OBSERVER) ---
+  // Each group enters as a short, deliberate sequence instead of appearing at once.
+  document.querySelectorAll(".reveal").forEach(el => {
+    const group = [...(el.parentElement?.querySelectorAll(":scope > .reveal") || [])];
+    const index = group.indexOf(el);
+    if (index > 0) {
+      el.style.setProperty("--reveal-delay", `${Math.min(index * 72, 360)}ms`);
+    }
+  });
+
   if ("IntersectionObserver" in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
@@ -560,6 +569,49 @@
     document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
   } else {
     document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
+  }
+
+  // --- SUBTLE DESKTOP DEPTH ---
+  // The existing visual language stays intact; only small pointer-driven depth is added.
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const precisePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  if (!reducedMotion && precisePointer) {
+    const hero = document.querySelector(".hero");
+    let heroFrame = null;
+
+    if (hero) {
+      hero.addEventListener("pointermove", event => {
+        const rect = hero.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
+        const y = ((event.clientY - rect.top) / rect.height - 0.5) * 12;
+        if (heroFrame) cancelAnimationFrame(heroFrame);
+        heroFrame = requestAnimationFrame(() => {
+          hero.style.setProperty("--hero-shift-x", `${x.toFixed(2)}px`);
+          hero.style.setProperty("--hero-shift-y", `${y.toFixed(2)}px`);
+        });
+      });
+
+      hero.addEventListener("pointerleave", () => {
+        hero.style.setProperty("--hero-shift-x", "0px");
+        hero.style.setProperty("--hero-shift-y", "0px");
+      });
+    }
+
+    document.querySelectorAll(".insta-card").forEach(card => {
+      card.addEventListener("pointermove", event => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty("--card-tilt-x", `${(-y * 3).toFixed(2)}deg`);
+        card.style.setProperty("--card-tilt-y", `${(x * 3).toFixed(2)}deg`);
+      });
+
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--card-tilt-x", "0deg");
+        card.style.setProperty("--card-tilt-y", "0deg");
+      });
+    });
   }
 
   // --- STATS COUNTER ANIMATION ---

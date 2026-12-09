@@ -1,6 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Golos+Text:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
+  --font-ui: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Golos Text", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-accent: "Playfair Display", Georgia, serif;
   --navy: #06172f;
   --navy2: #0b2343;
   --navy3: #030a16;
@@ -4290,5 +4293,461 @@ body,
     background: rgba(255, 255, 255, 0.98);
     border-left: 1px solid rgba(15, 23, 42, 0.08);
     box-shadow: -10px 0 35px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* ===========================================================================
+   2026 POLISH — PRESERVE THE ACADEMY IDENTITY, ADD DEPTH & MOTION
+   =========================================================================== */
+
+::selection {
+  background: rgba(214, 173, 88, 0.88);
+  color: var(--navy3);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold2);
+  outline-offset: 4px;
+}
+
+.hero {
+  --hero-shift-x: 0px;
+  --hero-shift-y: 0px;
+}
+
+/* Restores the soft frame and living light around the main photograph. */
+.hero-image-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -20px -24px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 280px 280px 52px 52px;
+  background: radial-gradient(
+    ellipse at 50% 28%,
+    rgba(214, 173, 88, 0.26) 0%,
+    rgba(214, 173, 88, 0.08) 48%,
+    transparent 76%
+  );
+  filter: blur(28px);
+  transform: translate3d(var(--hero-shift-x), var(--hero-shift-y), 0);
+  animation: heroGlow 6s ease-in-out infinite alternate;
+}
+
+.hero-image-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid rgba(241, 212, 141, 0.34);
+  border-radius: 268px 268px 38px 38px;
+}
+
+@keyframes heroGlow {
+  from {
+    opacity: 0.62;
+    filter: blur(32px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(22px);
+  }
+}
+
+.hero-image {
+  transform: translate3d(var(--hero-shift-x), var(--hero-shift-y), 0);
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-card {
+  animation: heroCardDrift 7s ease-in-out infinite;
+}
+
+@keyframes heroCardDrift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.hero-image-wrap:hover .hero-card {
+  animation-play-state: paused;
+}
+
+.insta-section {
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(225, 48, 108, 0.13), transparent 25%),
+    radial-gradient(circle at 92% 66%, rgba(214, 173, 88, 0.1), transparent 30%),
+    linear-gradient(180deg, #06172f 0%, #030e1e 100%);
+}
+
+.insta-section::before,
+.insta-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.insta-section::before {
+  width: min(52vw, 680px);
+  aspect-ratio: 1;
+  top: 8%;
+  right: -18%;
+  border: 1px solid rgba(241, 212, 141, 0.12);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 54px rgba(241, 212, 141, 0.025),
+    0 0 0 108px rgba(225, 48, 108, 0.016);
+  animation: instaOrbit 26s linear infinite;
+}
+
+.insta-section::after {
+  inset: 0;
+  opacity: 0.34;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.42) 0.7px, transparent 0.7px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(135deg, transparent 12%, black 50%, transparent 90%);
+  -webkit-mask-image: linear-gradient(135deg, transparent 12%, black 50%, transparent 90%);
+}
+
+@keyframes instaOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.insta-section .container {
+  position: relative;
+  z-index: 1;
+}
+
+.insta-profile-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(241, 212, 141, 0.2);
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.028) 47%, rgba(225, 48, 108, 0.075));
+}
+
+.insta-profile-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 28%, rgba(255, 255, 255, 0.26) 48%, transparent 68%);
+  transform: translateX(-45%);
+  transition: opacity 0.35s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.insta-profile-card:hover::before {
+  opacity: 1;
+  transform: translateX(45%);
+}
+
+.insta-avatar-wrap {
+  filter: drop-shadow(0 0 18px rgba(225, 48, 108, 0.22));
+}
+
+.insta-btn-gradient {
+  position: relative;
+  overflow: hidden;
+}
+
+.insta-btn-gradient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transition: transform 0.65s ease;
+}
+
+.insta-btn-gradient:hover::after {
+  transform: translateX(115%) skewX(-18deg);
+}
+
+.insta-grid {
+  grid-auto-flow: dense;
+}
+
+/* The newest lead post receives editorial space; the remaining posts stay a live mosaic. */
+.insta-card {
+  --card-lift: 0px;
+  --card-tilt-x: 0deg;
+  --card-tilt-y: 0deg;
+  position: relative;
+  transform: perspective(1100px) translate3d(0, var(--card-lift), 0)
+    rotateX(var(--card-tilt-x)) rotateY(var(--card-tilt-y));
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.55s ease,
+    box-shadow 0.55s ease,
+    background-color 0.55s ease;
+}
+
+.insta-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(241, 212, 141, 0.42), transparent 42%, rgba(225, 48, 108, 0.26)) border-box;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.insta-card:hover {
+  --card-lift: -10px;
+  border-color: rgba(241, 212, 141, 0.38);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5), 0 10px 36px rgba(225, 48, 108, 0.1);
+}
+
+.insta-card:hover::after {
+  opacity: 1;
+}
+
+.insta-card:first-child {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(248px, 0.84fr);
+  min-height: 370px;
+}
+
+.insta-card:first-child .insta-card-media {
+  min-height: 100%;
+  aspect-ratio: auto;
+}
+
+.insta-card:first-child .insta-card-body {
+  justify-content: center;
+  padding: 32px;
+  background: linear-gradient(145deg, rgba(214, 173, 88, 0.1), transparent 55%);
+}
+
+.insta-card:first-child .insta-card-title {
+  font-size: clamp(19px, 2vw, 25px);
+  line-height: 1.24;
+}
+
+.insta-card:first-child .insta-card-caption {
+  max-width: 31ch;
+  font-size: 14px;
+}
+
+.insta-card-overlay {
+  background: linear-gradient(180deg, rgba(2, 9, 20, 0.02) 18%, rgba(2, 9, 20, 0.9) 100%);
+  transition: background 0.5s ease;
+}
+
+.insta-card:hover .insta-card-overlay {
+  background: linear-gradient(180deg, rgba(2, 9, 20, 0.06) 8%, rgba(92, 23, 75, 0.36) 100%);
+}
+
+.insta-card-badge {
+  animation: instaBadgeBreathe 3.6s ease-in-out infinite;
+}
+
+@keyframes instaBadgeBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.04);
+  }
+}
+
+.insta-inline-link i {
+  transition: transform 0.25s ease;
+}
+
+.insta-inline-link:hover i {
+  transform: translateX(4px);
+}
+
+.reveal {
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.delay {
+  --reveal-delay: 180ms;
+}
+
+@media (max-width: 950px) {
+  .insta-card:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.9fr);
+    min-height: 290px;
+  }
+
+  .insta-card:first-child .insta-card-body {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 500px) {
+  .hero-image-wrap::before {
+    inset: -14px -12px;
+  }
+
+  .hero-image-wrap::after {
+    inset: -4px;
+    border-radius: 146px 146px 25px 25px;
+  }
+
+  .insta-card:first-child {
+    display: flex;
+    min-height: 0;
+  }
+
+  .insta-card:first-child .insta-card-media {
+    min-height: 0;
+    aspect-ratio: 1.12 / 1;
+  }
+
+  .insta-card:first-child .insta-card-body {
+    padding: 17px 15px 16px;
+  }
+
+  .insta-card:first-child .insta-card-title {
+    font-size: 15px;
+  }
+
+  .insta-card:first-child .insta-card-caption {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ===========================================================================
+   TYPOGRAPHY REFINEMENT — MODERN CYRILLIC + ACADEMIC EDITORIAL ACCENTS
+   =========================================================================== */
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-ui);
+}
+
+.hero h1,
+.section-intro h2,
+.director-text h2,
+.numbers-top h2,
+.manifesto-inner h2,
+.contact-title h2,
+.bento-content h3,
+.insta-card-title,
+.insta-handle-row h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.hero h1 {
+  font-weight: 800;
+  line-height: 1.01;
+  letter-spacing: -0.045em;
+}
+
+.section-intro h2,
+.director-text h2,
+.numbers-top h2,
+.contact-title h2 {
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.manifesto-inner h2 {
+  font-weight: 800;
+  line-height: 1.01;
+  letter-spacing: -0.05em;
+}
+
+.hero h1 span,
+.section-intro h2 em,
+.director-text h2 em,
+.numbers-top h2 em,
+.manifesto-inner h2 em,
+.contact-title h2 em {
+  font-family: var(--font-accent);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.hero-desc,
+.section-intro > p,
+.numbers-top p,
+.insta-card-caption,
+.contact-insta-details small {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.tag,
+.mini-label,
+.insta-post-tag,
+.insta-profile-name,
+.hero-photo-caption span,
+.manifesto-inner p {
+  font-weight: 800;
+}
+
+.quote-symbol {
+  font-family: var(--font-accent);
+  font-weight: 700;
+  line-height: 0.82;
+}
+
+.stat strong,
+.bento-content h3 {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 500px) {
+  .hero h1 {
+    letter-spacing: -0.05em;
+  }
+
+  .section-intro h2,
+  .director-text h2,
+  .contact-title h2 {
+    letter-spacing: -0.045em;
   }
 }

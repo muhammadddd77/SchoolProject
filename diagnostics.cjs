@@ -23,6 +23,7 @@ console.log('\n\x1b[1m=== FULL SITE DIAGNOSTIC ===\x1b[0m\n');
 const html = read('index.html');
 const js   = read('script.js');
 const css  = read('style.css');
+const usesReactEntry = /<script\s+type=["']module["'][^>]*src=["'](?:\.\/)?src\/main\.jsx["']/.test(html);
 
 // ── 1. Core Files ─────────────────────────────────────────────────────────────
 console.log('\x1b[1m[1] Core Files\x1b[0m');
@@ -43,10 +44,16 @@ if (fs.existsSync(compDir)) {
   ok(`Found ${files.length} components: ${files.map(f => f.replace('.jsx','')).join(', ')}`);
   // Check App.jsx imports match
   const app = read('src/App.jsx');
-  const importedComponents = [...app.matchAll(/import\s+(\w+)\s+from/g)].map(m => m[1]);
+  const importedComponents = [...app.matchAll(/import\s+(?:\{\s*)?(\w+)/g)].map(m => m[1]);
   ok(`App.jsx imports: ${importedComponents.join(', ')}`);
 } else {
   fail('src/components/ directory missing');
+}
+
+if (usesReactEntry) {
+  ok('React entry is mounted from index.html');
+} else {
+  warn('Static index.html + script.js is the active site; src/ is currently an unmounted parallel implementation');
 }
 
 // ── 3. Images ─────────────────────────────────────────────────────────────────
@@ -139,7 +146,13 @@ const pkg = JSON.parse(read('package.json'));
 pkg.dependencies?.react        ? ok(`react@${pkg.dependencies.react}`) : fail('Missing react dependency');
 pkg.dependencies?.['react-dom']? ok(`react-dom@${pkg.dependencies['react-dom']}`) : fail('Missing react-dom');
 pkg.devDependencies?.vite      ? ok(`vite@${pkg.devDependencies.vite} (devDep)`) : fail('Missing vite devDependency');
-exists('node_modules/vite')    ? ok('node_modules/vite installed') : fail('vite not installed (run npm install)');
+if (exists('node_modules/vite/bin/vite.js')) {
+  ok('node_modules/vite/bin/vite.js installed');
+} else if (usesReactEntry) {
+  fail('Vite runtime is incomplete (run npm install before using npm run dev/build)');
+} else {
+  warn('Vite runtime is incomplete, but it does not block the active static site (index.html + script.js)');
+}
 exists('node_modules/react')   ? ok('node_modules/react installed') : fail('react not installed');
 
 // ── Summary ───────────────────────────────────────────────────────────────────
