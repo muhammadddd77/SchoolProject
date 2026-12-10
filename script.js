@@ -1,6 +1,52 @@
 (() => {
   "use strict";
 
+  // --- ICON SYSTEM ----------------------------------------------------------
+  // Lucide handles interface symbols; Font Awesome is retained for Instagram's
+  // official brand mark, where its recognizable glyph is the right choice.
+  function upgradeInterfaceIcons() {
+    if (!window.lucide?.createIcons) return;
+
+    const iconMap = {
+      "fa-arrow-up-right-from-square": "arrow-up-right",
+      "fa-arrow-right": "arrow-right",
+      "fa-award": "award",
+      "fa-crown": "crown",
+      "fa-graduation-cap": "graduation-cap",
+      "fa-language": "languages",
+      "fa-medal": "medal",
+      "fa-gem": "gem",
+      "fa-compass": "compass",
+      "fa-expand": "expand",
+      "fa-circle-check": "badge-check",
+      "fa-heart": "heart",
+      "fa-eye": "eye",
+      "fa-infinity": "infinity",
+      "fa-magnifying-glass-plus": "zoom-in",
+      "fa-house": "house",
+      "fa-school": "school",
+      "fa-images": "images",
+      "fa-phone": "phone",
+      "fa-xmark": "x",
+      "fa-sun": "sun",
+      "fa-moon": "moon"
+    };
+
+    document.querySelectorAll("i.fa-solid").forEach(icon => {
+      const lucideName = [...icon.classList]
+        .map(className => iconMap[className])
+        .find(Boolean);
+      if (!lucideName) return;
+      icon.classList.add("ui-icon");
+      icon.setAttribute("data-lucide", lucideName);
+      icon.setAttribute("aria-hidden", "true");
+    });
+
+    window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
+  }
+
+  upgradeInterfaceIcons();
+
   // --- TRANSLATIONS (RU / TJ / EN) ---
   const translations = {
     ru: {
@@ -489,13 +535,44 @@
   const header = document.getElementById("header");
   const menuBtn = document.getElementById("menuBtn");
   const navMenu = document.getElementById("navMenu");
+  const readingProgress = document.createElement("div");
+  readingProgress.className = "reading-progress";
+  readingProgress.setAttribute("aria-hidden", "true");
+  document.body.prepend(readingProgress);
 
   window.addEventListener("scroll", () => {
     if (header) {
       header.classList.toggle("scrolled", window.scrollY > 30);
     }
     updateBottomNav();
+    updatePageProgress();
+    updateActiveNavigation();
   }, { passive: true });
+
+  function updatePageProgress() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = maxScroll > 0 ? Math.min((window.scrollY / maxScroll) * 100, 100) : 0;
+    readingProgress.style.transform = `scaleX(${progress / 100})`;
+  }
+
+  function updateActiveNavigation() {
+    const links = [...document.querySelectorAll('.nav-menu a[href^="#"]')];
+    const scrollMarker = window.scrollY + window.innerHeight * 0.38;
+    let activeId = "home";
+
+    links.forEach(link => {
+      const id = link.getAttribute("href")?.slice(1);
+      const section = id && document.getElementById(id);
+      if (section && section.offsetTop <= scrollMarker) activeId = id;
+    });
+
+    links.forEach(link => {
+      const isActive = link.getAttribute("href") === `#${activeId}`;
+      link.classList.toggle("is-active", isActive);
+      if (isActive) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
 
   if (menuBtn && navMenu) {
     menuBtn.addEventListener("click", () => {
@@ -987,5 +1064,7 @@
 
   window.addEventListener("load", () => {
     document.body.classList.add("loaded");
+    updatePageProgress();
+    updateActiveNavigation();
   });
 })();

@@ -4751,3 +4751,85 @@ select {
     letter-spacing: -0.045em;
   }
 }
+
+/* ===========================================================================
+   LUCIDE ICONS — CONSISTENT, HIGH-QUALITY INTERFACE SYMBOLS
+   =========================================================================== */
+
+.ui-icon {
+  width: 1em;
+  height: 1em;
+  min-width: 1em;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.125em;
+}
+
+.theme-icon,
+.mobile-theme-icon {
+  width: 1em;
+  height: 1em;
+}
+
+.gallery-item-hover .ui-icon {
+  width: 50px;
+  height: 50px;
+  padding: 15px;
+  border-radius: 50%;
+  background: white;
+  color: var(--navy);
+  transform: scale(0.8);
+  transition: transform 0.3s ease;
+}
+
+.gallery-item:hover .gallery-item-hover .ui-icon {
+  transform: scale(1);
+}
+
+/* A quiet orientation cue: it is useful on a long editorial landing page. */
+.reading-progress {
+  position: fixed;
+  z-index: 1100;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #d6ad58, #f3d993 55%, #e6683c);
+  box-shadow: 0 1px 12px rgba(214, 173, 88, 0.72);
+  transition: transform 0.12s linear;
+}
+
+.nav-menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: var(--gold2);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-menu a:hover::after,
+.nav-menu a.is-active::after {
+  transform: scaleX(1);
+}
+
+.nav-menu a.is-active {
+  color: var(--gold2);
+}
+
+@media (max-width: 950px) {
+  .nav-menu a::after {
+    bottom: 0;
+    width: 34px;
+    right: auto;
+  }
+}
