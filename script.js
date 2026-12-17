@@ -97,8 +97,36 @@
         tj: "Омӯзиши таърих ва мероси фарҳангии кишвар.",
         en: "Studying the history and cultural heritage of the country."
       }
+    },
+    {
+      img: "images/ass11.jpeg",
+      url: "https://www.instagram.com/gym.asadullo.gulomov/",
+      date: { ru: "2026", tj: "2026", en: "2026" },
+      storyOnly: true,
+      label: { ru: "Олимпиады", tj: "Олимпиадаҳо", en: "Olympiads" },
+      title: {
+        ru: "Научные достижения и олимпиады",
+        tj: "Дастовардҳо ва ғолибони олимпиадаҳо",
+        en: "Academic Olympiad victories"
+      },
+      text: {
+        ru: "Победы гимназистов на городских и республиканских олимпиадах — гордость нашей школы.",
+        tj: "Ғолибиятҳои пайвастаи хонандагони Гимназия дар олимпиадаҳои сатҳи гуногун.",
+        en: "Consistent top achievements of our students in city and national educational olympiads."
+      }
     }
   ];
+
+  // Story highlights on the Instagram profile, grouped by school year.
+  const HIGHLIGHTS = [
+    { icon: "calendar", label: { ru: "2026–2027", tj: "2026–2027", en: "2026–2027" } },
+    { icon: "calendar", label: { ru: "2025–2026", tj: "2025–2026", en: "2025–2026" } },
+    { icon: "calendar", label: { ru: "2024–2025", tj: "2024–2025", en: "2024–2025" } },
+    { icon: "calendar", label: { ru: "2023–2024", tj: "2023–2024", en: "2023–2024" } },
+    { icon: "sprout", label: { ru: "Навруз 2025", tj: "Наврӯз 2025", en: "Navruz 2025" } },
+    { icon: "party-popper", label: { ru: "Мероприятия 2025", tj: "Чорабиниҳо 2025", en: "Events 2025" } }
+  ];
+  const PROFILE = "https://www.instagram.com/gym.asadullo.gulomov/";
 
   // --- Translations -------------------------------------------------------
   const T = {
@@ -123,7 +151,33 @@
       hero_text: "Государственная гимназия в Душанбе, район Исмоили Сомони. Обучение на таджикском, русском и английском языках.",
       cta_about: "О гимназии",
       cta_insta: "Мы в Instagram",
-      hero_alt: "Ученики гимназии в классе",
+      hero_alt: "Здание гимназии имени Асадулло Гуломова",
+      nav_life: "Жизнь",
+      coin_flip: "Перевернуть звезду",
+      life_eyebrow: "Школьная жизнь",
+      life_h: "Олимпиады, праздники, кружки и спорт",
+      life_intro: "После уроков гимназисты готовятся к олимпиадам, выступают на праздниках, занимаются в кружках и играют за свою команду.",
+      l1: "Олимпиады",
+      l1p: "Более 250 гимназистов стали призёрами городских и республиканских олимпиад.",
+      l2: "Праздники и концерты",
+      l2p: "День учителя, День государственного языка, Навруз: ученики сами готовят выступления и поздравления.",
+      l3: "Научные кружки",
+      l3p: "Для тех, кто хочет изучать предмет глубже школьной программы.",
+      l4: "Спорт",
+      l4p: "Спортивные турниры между классами и школами.",
+      hl_h: "Архив сторис по учебным годам",
+      faq_eyebrow: "Вопросы",
+      faq_h: "Что спрашивают родители",
+      q1: "Открыт ли приём в гимназию?",
+      a1: "Да, приём документов на 2026/2027 учебный год открыт. Условия приёма уточняйте в гимназии или в сообщениях Instagram.",
+      q2: "На каких языках ведётся обучение?",
+      a2: "На таджикском, русском и английском.",
+      q3: "Где находится гимназия?",
+      a3: "В Душанбе, в районе Исмоили Сомони. Точку на карте можно открыть в разделе «Контакты».",
+      q4: "Как гимназия называлась раньше?",
+      a4: "Гимназия № 9 имени Низами Гянджеви. Сейчас она носит имя Асадулло Гуломова.",
+      q5: "Где следить за новостями?",
+      a5: "В Instagram @gym.asadullo.gulomov: там публикуются фото и видео с мероприятий, а сторис собраны по учебным годам.",
       hero_badge: "Знания. Личность. Будущее.",
       stories_h: "Сторис из Instagram",
       stories_hint: "Нажмите, чтобы открыть",
@@ -204,7 +258,33 @@
       hero_text: "Гимназияи давлатӣ дар шаҳри Душанбе, ноҳияи Исмоили Сомонӣ. Таълим бо забонҳои тоҷикӣ, русӣ ва англисӣ.",
       cta_about: "Дар бораи гимназия",
       cta_insta: "Мо дар Instagram",
-      hero_alt: "Хонандагони гимназия дар синф",
+      hero_alt: "Бинои гимназияи ба номи Асадулло Ғуломов",
+      nav_life: "Ҳаёт",
+      coin_flip: "Гардондани ситора",
+      life_eyebrow: "Ҳаёти мактабӣ",
+      life_h: "Олимпиадаҳо, ҷашнҳо, маҳфилҳо ва варзиш",
+      life_intro: "Баъд аз дарс хонандагон ба олимпиадаҳо омода мешаванд, дар ҷашнҳо баромад мекунанд, дар маҳфилҳо машғул мешаванд ва барои дастаи худ бозӣ мекунанд.",
+      l1: "Олимпиадаҳо",
+      l1p: "Зиёда аз 250 хонанда ғолиби олимпиадаҳои шаҳрӣ ва ҷумҳуриявӣ гаштаанд.",
+      l2: "Ҷашнҳо ва консертҳо",
+      l2p: "Рӯзи омӯзгор, Рӯзи забони давлатӣ, Наврӯз: хонандагон баромад ва табрикотро худашон омода мекунанд.",
+      l3: "Маҳфилҳои илмӣ",
+      l3p: "Барои онҳое, ки мехоҳанд фанро аз барномаи мактабӣ амиқтар омӯзанд.",
+      l4: "Варзиш",
+      l4p: "Мусобиқаҳои варзишӣ байни синфҳо ва мактабҳо.",
+      hl_h: "Бойгонии сторисҳо аз рӯи солҳои таҳсил",
+      faq_eyebrow: "Саволҳо",
+      faq_h: "Волидон чӣ мепурсанд",
+      q1: "Оё қабул ба гимназия кушода аст?",
+      a1: "Бале, қабули ҳуҷҷатҳо барои соли таҳсили 2026/2027 кушода аст. Шартҳои қабулро дар гимназия ё тавассути паёмҳои Instagram дақиқ кунед.",
+      q2: "Таълим бо кадом забонҳо мегузарад?",
+      a2: "Бо забонҳои тоҷикӣ, русӣ ва англисӣ.",
+      q3: "Гимназия дар куҷо ҷойгир аст?",
+      a3: "Дар шаҳри Душанбе, ноҳияи Исмоили Сомонӣ. Нуқтаро дар харита аз бахши «Тамос» кушодан мумкин аст.",
+      q4: "Гимназия пештар чӣ ном дошт?",
+      a4: "Гимназияи № 9 ба номи Низомии Ганҷавӣ. Ҳоло он номи Асадулло Ғуломовро дорад.",
+      q5: "Хабарҳоро аз куҷо пайгирӣ кардан мумкин?",
+      a5: "Дар Instagram @gym.asadullo.gulomov: дар он ҷо аксу наворҳои чорабиниҳо нашр мешаванд ва сторисҳо аз рӯи солҳои таҳсил ҷамъ шудаанд.",
       hero_badge: "Дониш. Шахсият. Оянда.",
       stories_h: "Сторисҳо аз Instagram",
       stories_hint: "Барои кушодан пахш кунед",
@@ -285,7 +365,33 @@
       hero_text: "A state gymnasium in Dushanbe, Ismoili Somoni district. Teaching in Tajik, Russian and English.",
       cta_about: "About the school",
       cta_insta: "Find us on Instagram",
-      hero_alt: "Gymnasium students in a classroom",
+      hero_alt: "The Asadullo Gulomov Gymnasium building",
+      nav_life: "School life",
+      coin_flip: "Turn the star over",
+      life_eyebrow: "School life",
+      life_h: "Olympiads, celebrations, clubs and sport",
+      life_intro: "After lessons, students prepare for olympiads, perform at celebrations, join clubs and play for their team.",
+      l1: "Olympiads",
+      l1p: "More than 250 students have won prizes at city and national olympiads.",
+      l2: "Celebrations and concerts",
+      l2p: "Teachers' Day, State Language Day, Navruz: students prepare the performances and greetings themselves.",
+      l3: "Science clubs",
+      l3p: "For students who want to study a subject beyond the curriculum.",
+      l4: "Sport",
+      l4p: "Sports tournaments between classes and schools.",
+      hl_h: "Story archive by school year",
+      faq_eyebrow: "Questions",
+      faq_h: "What parents ask",
+      q1: "Are admissions open?",
+      a1: "Yes, admissions for the 2026/2027 school year are open. Ask the gymnasium or send a message on Instagram for the admission terms.",
+      q2: "What languages are used for teaching?",
+      a2: "Tajik, Russian and English.",
+      q3: "Where is the gymnasium?",
+      a3: "In Dushanbe, Ismoili Somoni district. You can open the map in the Contact section.",
+      q4: "What was the gymnasium called before?",
+      a4: "Gymnasium No. 9 named after Nizami Ganjavi. It now bears the name of Asadullo Gulomov.",
+      q5: "Where can I follow the news?",
+      a5: "On Instagram at @gym.asadullo.gulomov, which posts photos and videos from events and keeps stories grouped by school year.",
       hero_badge: "Knowledge. Character. Future.",
       stories_h: "Instagram stories",
       stories_hint: "Tap to open",
@@ -375,7 +481,7 @@
       </li>`
     ).join("");
 
-    postsEl.innerHTML = POSTS.map(
+    postsEl.innerHTML = POSTS.filter(p => !p.storyOnly).map(
       p => `
       <a class="post reveal" href="${p.url}" target="_blank" rel="noopener">
         <span class="post-media">
@@ -389,6 +495,16 @@
           <span class="post-open">${esc(T[lang].open_post)} <i data-lucide="arrow-up-right"></i></span>
         </span>
       </a>`
+    ).join("");
+
+    document.getElementById("hlList").innerHTML = HIGHLIGHTS.map(
+      h => `
+      <li>
+        <a href="${PROFILE}" target="_blank" rel="noopener">
+          <span class="hl-star"><i data-lucide="${h.icon}"></i></span>
+          <span>${esc(h.label[lang])}</span>
+        </a>
+      </li>`
     ).join("");
 
     icons();
@@ -561,6 +677,52 @@
   lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
   lightbox.addEventListener("click", e => {
     if (e.target === lightbox) lightbox.close();
+  });
+
+  // --- 3D star coin ------------------------------------------------------------------
+  const coinStage = document.getElementById("coinStage");
+  const coinTilt = document.getElementById("coin");
+  const coinBody = document.getElementById("coinBody");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let flip = calm ? 0 : 180; // start on the seal, then turn to the building
+  let flipTimer = null;
+
+  const setFlip = deg => {
+    flip = deg;
+    coinBody.style.setProperty("--flip", `${deg}deg`);
+  };
+  const turnOver = () => setFlip(flip + 180);
+  const scheduleFlips = () => {
+    clearInterval(flipTimer);
+    if (!calm) flipTimer = setInterval(turnOver, 7000);
+  };
+
+  setFlip(flip);
+  if (!calm) setTimeout(turnOver, 1600);
+  scheduleFlips();
+
+  coinTilt.addEventListener("click", () => {
+    turnOver();
+    scheduleFlips();
+  });
+
+  if (!calm && window.matchMedia("(hover: hover)").matches) {
+    coinStage.addEventListener("pointermove", e => {
+      const r = coinStage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      coinTilt.style.setProperty("--ry", `${(x * 24).toFixed(2)}deg`);
+      coinTilt.style.setProperty("--rx", `${(-y * 24).toFixed(2)}deg`);
+    });
+    coinStage.addEventListener("pointerleave", () => {
+      coinTilt.style.setProperty("--ry", "0deg");
+      coinTilt.style.setProperty("--rx", "0deg");
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearInterval(flipTimer);
+    else scheduleFlips();
   });
 
   // --- Start -------------------------------------------------------------------------

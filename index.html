@@ -56,7 +56,7 @@
 
         <nav class="main-nav" id="mainNav" aria-label="Меню">
           <a href="#about" data-i18n="nav_about">О гимназии</a>
-          <a href="#values" data-i18n="nav_values">Ценности</a>
+          <a href="#life" data-i18n="nav_life">Жизнь</a>
           <a href="#instagram" data-i18n="nav_events">События</a>
           <a href="#gallery" data-i18n="nav_gallery">Галерея</a>
           <a href="#contacts" data-i18n="nav_contacts">Контакты</a>
@@ -139,15 +139,38 @@
             <svg class="star-line star-line-b" viewBox="0 0 100 100" aria-hidden="true">
               <polygon points="50,0 64.64,14.64 85.36,14.64 85.36,35.36 100,50 85.36,64.64 85.36,85.36 64.64,85.36 50,100 35.36,85.36 14.64,85.36 14.64,64.64 0,50 14.64,35.36 14.64,14.64 35.36,14.64" />
             </svg>
-            <div class="hero-star">
-              <img
-                src="images/ass10.jpg"
-                width="1080"
-                height="810"
-                alt="Ученики гимназии в классе"
-                data-i18n-alt="hero_alt"
-                fetchpriority="high"
-              />
+            <!-- 3D star coin: the school building on the front, the seal on the back.
+                 Tilts with the pointer and turns over every few seconds. -->
+            <div class="coin-stage" id="coinStage">
+              <button
+                class="coin-tilt"
+                type="button"
+                id="coin"
+                aria-label="Перевернуть звезду"
+                data-i18n-aria="coin_flip"
+              >
+                <span class="coin" id="coinBody">
+                  <span class="coin-face coin-front">
+                    <img
+                      src="images/ass2.webp"
+                      width="500"
+                      height="375"
+                      alt="Здание гимназии имени Асадулло Гуломова"
+                      data-i18n-alt="hero_alt"
+                      fetchpriority="high"
+                    />
+                  </span>
+                  <span class="coin-edge" style="--z: -2px"></span>
+                  <span class="coin-edge" style="--z: -4px"></span>
+                  <span class="coin-edge" style="--z: -6px"></span>
+                  <span class="coin-edge" style="--z: -8px"></span>
+                  <span class="coin-edge" style="--z: -10px"></span>
+                  <span class="coin-edge" style="--z: -12px"></span>
+                  <span class="coin-face coin-back">
+                    <img src="images/sssa.jpg" width="787" height="773" alt="" />
+                  </span>
+                </span>
+              </button>
             </div>
             <figcaption class="hero-badge">
               <img src="images/surattt.jpg" alt="" width="44" height="44" />
@@ -329,6 +352,49 @@
         </div>
       </section>
 
+      <!-- ================= SCHOOL LIFE ================= -->
+      <section class="section life" id="life">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <p class="eyebrow" data-i18n="life_eyebrow">Школьная жизнь</p>
+              <h2 class="section-title" data-i18n="life_h">Олимпиады, праздники, кружки и спорт</h2>
+            </div>
+            <p data-i18n="life_intro">После уроков гимназисты готовятся к олимпиадам, выступают на праздниках, занимаются в кружках и играют за свою команду.</p>
+          </div>
+
+          <div class="life-grid">
+            <figure class="life-photo reveal">
+              <img src="images/ass7.jpeg" width="335" height="597" alt="Праздник во дворе гимназии" data-i18n-alt="g_fest" loading="lazy" />
+              <figcaption data-i18n="g_fest">Праздник во дворе гимназии</figcaption>
+            </figure>
+
+            <ul class="life-list">
+              <li class="life-item reveal">
+                <span class="life-icon"><i data-lucide="trophy"></i></span>
+                <h3 data-i18n="l1">Олимпиады</h3>
+                <p data-i18n="l1p">Более 250 гимназистов стали призёрами городских и республиканских олимпиад.</p>
+              </li>
+              <li class="life-item reveal">
+                <span class="life-icon"><i data-lucide="music"></i></span>
+                <h3 data-i18n="l2">Праздники и концерты</h3>
+                <p data-i18n="l2p">День учителя, День государственного языка, Навруз: ученики сами готовят выступления и поздравления.</p>
+              </li>
+              <li class="life-item reveal">
+                <span class="life-icon"><i data-lucide="flask-conical"></i></span>
+                <h3 data-i18n="l3">Научные кружки</h3>
+                <p data-i18n="l3p">Для тех, кто хочет изучать предмет глубже школьной программы.</p>
+              </li>
+              <li class="life-item reveal">
+                <span class="life-icon"><i data-lucide="volleyball"></i></span>
+                <h3 data-i18n="l4">Спорт</h3>
+                <p data-i18n="l4p">Спортивные турниры между классами и школами.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= INSTAGRAM / EVENTS ================= -->
       <section class="section insta" id="instagram">
         <div class="wrap">
@@ -337,7 +403,6 @@
             <div class="insta-meta">
               <h2 class="insta-handle">
                 @gym.asadullo.gulomov
-                <i data-lucide="badge-check" class="verified"></i>
               </h2>
               <p data-i18n="insta_text">Новости, фото и видео с мероприятий гимназии.</p>
               <ul class="insta-stats">
@@ -354,6 +419,11 @@
               <i data-lucide="instagram"></i>
               <span data-i18n="insta_follow">Подписаться</span>
             </a>
+          </div>
+
+          <div class="highlights reveal">
+            <h3 data-i18n="hl_h">Архив сторис по учебным годам</h3>
+            <ul class="hl-list" id="hlList"></ul>
           </div>
 
           <div class="section-head reveal">
@@ -393,6 +463,38 @@
       </section>
 
       <!-- ================= CONTACTS ================= -->
+      <!-- ================= FAQ ================= -->
+      <section class="section faq" id="faq">
+        <div class="wrap faq-grid">
+          <div class="reveal">
+            <p class="eyebrow" data-i18n="faq_eyebrow">Вопросы</p>
+            <h2 class="section-title" data-i18n="faq_h">Что спрашивают родители</h2>
+          </div>
+          <div class="faq-list reveal">
+            <details open>
+              <summary><span data-i18n="q1">Открыт ли приём в гимназию?</span><i data-lucide="plus"></i></summary>
+              <p data-i18n="a1">Да, приём документов на 2026/2027 учебный год открыт. Условия приёма уточняйте в гимназии или в сообщениях Instagram.</p>
+            </details>
+            <details>
+              <summary><span data-i18n="q2">На каких языках ведётся обучение?</span><i data-lucide="plus"></i></summary>
+              <p data-i18n="a2">На таджикском, русском и английском.</p>
+            </details>
+            <details>
+              <summary><span data-i18n="q3">Где находится гимназия?</span><i data-lucide="plus"></i></summary>
+              <p data-i18n="a3">В Душанбе, в районе Исмоили Сомони. Точку на карте можно открыть в разделе «Контакты».</p>
+            </details>
+            <details>
+              <summary><span data-i18n="q4">Как гимназия называлась раньше?</span><i data-lucide="plus"></i></summary>
+              <p data-i18n="a4">Гимназия № 9 имени Низами Гянджеви. Сейчас она носит имя Асадулло Гуломова.</p>
+            </details>
+            <details>
+              <summary><span data-i18n="q5">Где следить за новостями?</span><i data-lucide="plus"></i></summary>
+              <p data-i18n="a5">В Instagram @gym.asadullo.gulomov: там публикуются фото и видео с мероприятий, а сторис собраны по учебным годам.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
       <section class="contacts" id="contacts">
         <img
           class="contacts-bg"

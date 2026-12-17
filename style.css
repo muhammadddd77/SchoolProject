@@ -568,20 +568,121 @@ svg.lucide {
   justify-self: end;
 }
 
-.hero-star {
+/* 3D star coin. The outer button tilts toward the pointer;
+   the inner coin turns over between the building and the seal. */
+.coin-stage {
   position: absolute;
   inset: 0;
-  clip-path: var(--star);
-  animation: star-open 1.2s var(--ease) both;
+  perspective: 1400px;
+  animation: coin-in 1.3s var(--ease) both;
 }
 
-.hero-star img {
+.coin-tilt {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s var(--ease);
+}
+
+.coin-tilt:focus-visible {
+  outline: none;
+}
+
+.coin-tilt:focus-visible .coin-front {
+  filter: drop-shadow(0 0 0 var(--gold));
+}
+
+.coin {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--flip, 0deg));
+  transition: transform 1.5s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+.coin-face,
+.coin-edge {
+  position: absolute;
+  inset: 0;
+  display: block;
+  clip-path: var(--star);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.coin-face img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 62%;
 }
 
+.coin-front img {
+  object-position: 42% 55%;
+  filter: saturate(1.12) contrast(1.06);
+}
+
+/* The edge layers give the coin a gold thickness when it turns. */
+.coin-edge {
+  transform: translateZ(var(--z));
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  background: linear-gradient(135deg, #f3d993, #b8892f 55%, #8a6420);
+}
+
+.coin-back {
+  transform: translateZ(-14px) rotateY(180deg);
+  background: #0e2a5c;
+}
+
+.coin-back {
+  background: linear-gradient(135deg, #f3d993, #b8892f 55%, #8a6420);
+}
+
+.coin-back::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  clip-path: var(--star);
+  background: radial-gradient(circle at 50% 45%, #1d3f7a, #0b1f45 70%);
+}
+
+.coin-back img {
+  position: absolute;
+  inset: 19%;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #d6ad58, 0 0 40px rgba(243, 217, 147, 0.35);
+}
+
+/* soft light that slides across the face as it tilts */
+.coin-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    calc(110deg + var(--ry, 0deg) * 3),
+    transparent 30%,
+    rgba(255, 255, 255, 0.22) 48%,
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+@keyframes coin-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotateY(-70deg);
+  }
+}
 .star-line {
   position: absolute;
   inset: -5%;
@@ -614,16 +715,6 @@ svg.lucide {
   filter: drop-shadow(0 0 6px rgba(243, 217, 147, 0.55));
 }
 
-@keyframes star-open {
-  from {
-    clip-path: polygon(
-      50% 44%, 51.76% 45.76%, 54.24% 45.76%, 54.24% 48.24%,
-      56% 50%, 54.24% 51.76%, 54.24% 54.24%, 51.76% 54.24%,
-      50% 56%, 48.24% 54.24%, 45.76% 54.24%, 45.76% 51.76%,
-      44% 50%, 45.76% 48.24%, 45.76% 45.76%, 48.24% 45.76%
-    );
-  }
-}
 
 @keyframes star-line-a {
   from {
@@ -1558,6 +1649,190 @@ svg.lucide {
   transform: none;
 }
 
+/* ---------- School life ---------- */
+.life-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: stretch;
+}
+
+.life-photo {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  min-height: 420px;
+}
+
+.life-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.life-photo figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 48px 20px 16px;
+  background: linear-gradient(to top, rgba(7, 18, 38, 0.85), transparent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.life-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.life-item {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(24px, 3vw, 36px);
+  background: var(--bg);
+}
+
+.life-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.life-item h3 {
+  font: 600 21px/1.25 var(--font-display);
+}
+
+.life-item p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* ---------- Instagram highlights ---------- */
+.highlights {
+  margin: -40px 0 clamp(56px, 7vw, 88px);
+}
+
+.highlights h3 {
+  margin-bottom: 18px;
+  font: 600 20px/1.2 var(--font-display);
+}
+
+.hl-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 22px;
+}
+
+.hl-list a {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 104px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+
+.hl-star {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  background: linear-gradient(135deg, #f3d993, #b8892f);
+  clip-path: var(--star);
+  transition: transform 0.4s var(--ease);
+}
+
+.hl-star::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--surface);
+  clip-path: var(--star);
+}
+
+.hl-star svg.lucide {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  color: var(--gold);
+}
+
+.hl-list a:hover .hl-star {
+  transform: rotate(45deg);
+}
+
+.hl-list a:hover .hl-star svg.lucide {
+  transform: rotate(-45deg);
+}
+
+/* ---------- FAQ ---------- */
+.faq {
+  background: var(--bg-alt);
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 32px 72px;
+  align-items: start;
+}
+
+.faq-list {
+  border-top: 1px solid var(--rule);
+}
+
+.faq-list details {
+  border-bottom: 1px solid var(--rule);
+}
+
+.faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0;
+  font: 600 clamp(18px, 1.6vw, 21px) / 1.35 var(--font-display);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary svg.lucide {
+  color: var(--gold);
+  transition: transform 0.3s var(--ease);
+}
+
+.faq-list details[open] summary svg.lucide {
+  transform: rotate(45deg);
+}
+
+.faq-list details p {
+  max-width: 56ch;
+  padding: 0 40px 24px 0;
+  color: var(--muted);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1140px) {
   .insta-pill span {
@@ -1818,5 +2093,54 @@ svg.lucide {
   .js .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- Layering for the 3D hero and new sections ---------- */
+.star-line,
+.hero-badge {
+  z-index: 2;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .life-grid,
+  .faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .life-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .life-photo img {
+    object-position: 50% 30%;
+  }
+
+  .highlights {
+    margin-top: -24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .life-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hl-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .hl-list a {
+    flex: 0 0 auto;
+    width: 92px;
+  }
+
+  .faq-list details p {
+    padding-right: 0;
   }
 }
