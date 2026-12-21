@@ -191,32 +191,63 @@ const bbox = p => {
 // Textures
 // ---------------------------------------------------------------------------
 
-function brickMaps() {
-  const S = 512;
-  const rowH = S / 30;
-  const brickW = S / 8;
-  const color = makeCanvas(S, S, g => {
-    g.fillStyle = "#c9b9a6";
-    g.fillRect(0, 0, S, S);
-    for (let r = 0; r < 30; r++) {
-      const off = r % 2 ? brickW / 2 : 0;
-      for (let c = -1; c < 9; c++) {
-        g.fillStyle = `hsl(${6 + rand() * 6} ${42 + rand() * 12}% ${31 + rand() * 9}%)`;
-        g.fillRect(c * brickW + off + 1.5, r * rowH + 1.5, brickW - 3, rowH - 3);
-      }
+// Clinker facade tile, as on the photos: elongated rose-brown tiles in
+// running bond with light joints. One texture covers 2 m x 2 m of wall:
+// 8 tiles of 25 cm per row, 24 rows of 8.3 cm (7 cm tile + joint).
+function tileMaps() {
+  const S = 1024;
+  const rows = 24;
+  const cols = 8;
+  const rh = S / rows;
+  const cw = S / cols;
+  const j = 3.2; // joint width in px (about 6 mm)
+  const tiles = [];
+  for (let r = 0; r < rows; r++) {
+    const off = r % 2 ? cw / 2 : 0;
+    for (let c = -1; c <= cols; c++) {
+      tiles.push([c * cw + off + j / 2, r * rh + j / 2, cw - j, rh - j, rand(), rand()]);
     }
-    speckle(g, S, S, 22);
+  }
+  const color = makeCanvas(S, S, g => {
+    g.fillStyle = "#d6cec6";
+    g.fillRect(0, 0, S, S);
+    tiles.forEach(([x, y, w, h, a, b]) => {
+      g.fillStyle = `hsl(${3 + a * 8} ${19 + b * 10}% ${44 + a * 9}%)`;
+      g.fillRect(x, y, w, h);
+      // glaze: a little lighter on the top edge, darker at the bottom
+      const sh = g.createLinearGradient(0, y, 0, y + h);
+      sh.addColorStop(0, "rgba(255,240,230,0.10)");
+      sh.addColorStop(0.5, "rgba(255,240,230,0)");
+      sh.addColorStop(1, "rgba(40,20,15,0.10)");
+      g.fillStyle = sh;
+      g.fillRect(x, y, w, h);
+    });
+    speckle(g, S, S, 10);
   });
   const height = makeCanvas(S, S, g => {
     g.fillStyle = "#000";
     g.fillRect(0, 0, S, S);
-    g.fillStyle = "#fff";
-    for (let r = 0; r < 30; r++) {
-      const off = r % 2 ? brickW / 2 : 0;
-      for (let c = -1; c < 9; c++) g.fillRect(c * brickW + off + 1.5, r * rowH + 1.5, brickW - 3, rowH - 3);
-    }
+    tiles.forEach(([x, y, w, h]) => {
+      g.fillStyle = "#9a9a9a";
+      g.fillRect(x, y, w, h);
+      g.fillStyle = "#ffffff";
+      g.fillRect(x + 1.2, y + 1.2, w - 2.4, h - 2.4);
+    });
   });
-  return { map: tex(color), normalMap: tex(normalFromHeight(height, 1.5), { srgb: false }) };
+  const rough = makeCanvas(S, S, g => {
+    g.fillStyle = "#ececec";
+    g.fillRect(0, 0, S, S);
+    tiles.forEach(([x, y, w, h, a]) => {
+      const v = Math.round(95 + a * 50);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(x, y, w, h);
+    });
+  });
+  return {
+    map: tex(color, { aniso: 16 }),
+    normalMap: tex(normalFromHeight(height, 2.2), { srgb: false, aniso: 16 }),
+    roughnessMap: tex(rough, { srgb: false, aniso: 16 })
+  };
 }
 
 function plasterMap(base) {
@@ -225,12 +256,12 @@ function plasterMap(base) {
       g.fillStyle = base;
       g.fillRect(0, 0, w, h);
       for (let i = 0; i < 60; i++) {
-        g.fillStyle = `rgba(90,80,60,${rand() * 0.05})`;
+        g.fillStyle = `rgba(90,80,60,${rand() * 0.018})`;
         g.beginPath();
         g.arc(rand() * w, rand() * h, rand() * 40, 0, 7);
         g.fill();
       }
-      speckle(g, w, h, 10);
+      speckle(g, w, h, 5);
     })
   );
 }
@@ -521,15 +552,15 @@ function build(data) {
   const target = new THREE.Vector3(-6, 6, 4);
 
   // --- materials ---------------------------------------------------------
-  const brick = brickMaps();
+  const brick = tileMaps();
   const roof = roofMaps();
   const M = {
-    brick: new THREE.MeshStandardMaterial({ ...brick, roughness: 0.9 }),
+    brick: new THREE.MeshStandardMaterial({ ...brick, roughness: 1, normalScale: new THREE.Vector2(0.9, 0.9) }),
     plaster: new THREE.MeshStandardMaterial({ map: plasterMap("#ebe5d9"), roughness: 0.85 }),
     trim: new THREE.MeshStandardMaterial({ map: plasterMap("#f4f1ea"), roughness: 0.7 }),
     pedPanel: new THREE.MeshStandardMaterial({ map: plasterMap("#d9cdb6"), roughness: 0.9 }),
     stone: new THREE.MeshStandardMaterial({ map: plasterMap("#c9c0b2"), roughness: 0.95 }),
-    roof: new THREE.MeshStandardMaterial({ ...roof, roughness: 0.45, metalness: 0.55 }),
+    roof: new THREE.MeshStandardMaterial({ ...roof, roughness: 0.5, metalness: 0.5, normalScale: new THREE.Vector2(0.45, 0.45) }),
     glass: new THREE.MeshPhysicalMaterial({ color: "#4d6274", roughness: 0.06, metalness: 0.55, envMapIntensity: 1.6, clearcoat: 1 }),
     glassLit: new THREE.MeshPhysicalMaterial({
       color: "#4d6274", roughness: 0.06, metalness: 0.55, envMapIntensity: 1.6, clearcoat: 1,
@@ -597,6 +628,7 @@ function build(data) {
     return mesh;
   }
   const trimPool = instancedPool(M.trim, 9000);
+  const plinthPool = instancedPool(M.stone, 600);
   const glassPool = instancedPool(M.glass, 1500, false);
   const litPool = instancedPool(M.glassLit, 1500, false);
   const dummy = new THREE.Object3D();
@@ -625,7 +657,7 @@ function build(data) {
   function dress(f, { width, height, floors, cols, pilasterEvery = 2, plinth = 1.1, cornice = 1.0, litChance = 0.55, windows = true }) {
     const floorH = (height - plinth - cornice) / floors;
     const colW = width / cols;
-    f.at(trimPool, 0, plinth / 2, 0.06, width + 0.1, plinth, 0.12);
+    f.at(plinthPool, 0, plinth / 2, 0.06, width + 0.1, plinth, 0.12);
     f.at(trimPool, 0, height - cornice / 2, 0.22, width + 0.5, cornice, 0.44);
     f.at(trimPool, 0, height - cornice - 0.1, 0.1, width + 0.2, 0.2, 0.2);
     for (let i = 1; i < floors; i++) f.at(trimPool, 0, plinth + i * floorH, 0.07, width, 0.16, 0.14);
@@ -677,6 +709,11 @@ function build(data) {
       depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 48
     });
   };
+  function scaleUV(geo, k) {
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
+    return geo;
+  }
   function addMesh(geo, mat, x, y, z, rotY = 0) {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -790,7 +827,7 @@ function build(data) {
     if (len >= 2.6) dress(f, { width: len, height: H, floors: 4, cols: Math.max(1, Math.round(len / 3.1)) });
     else dress(f, { width: len, height: H, floors: 4, cols: 1, windows: false });
   });
-  roofInto(batch(M.roof), school, H - 0.05, 4);
+  roofInto(batch(M.roof), school, H - 0.05, 9);
   flushBatches();
   {
     const bb = bbox(school);
@@ -804,15 +841,18 @@ function build(data) {
 
   // end pavilions: white, taller, arched gable toward the street
   [pavS, pavN].forEach(([x0, x1, z0, z1]) => {
-    boxFrom(x0, x1, z0, z1, 0, PH, M.plaster);
+    // clinker tile like the wings, framed by white pilasters on every bay (as on the photos)
+    boxFrom(x0, x1, z0, z1, 0, PH, M.brick);
     const w = z1 - z0;
     const d = x1 - x0;
-    dress(face(x1, (z0 + z1) / 2, 1, 0), { width: w, height: PH, floors: 4, cols: 4, pilasterEvery: 4 });
-    dress(face((x0 + x1) / 2, z0, 0, -1), { width: d, height: PH, floors: 4, cols: 3, pilasterEvery: 3 });
-    dress(face((x0 + x1) / 2, z1, 0, 1), { width: d, height: PH, floors: 4, cols: 3, pilasterEvery: 3 });
+    dress(face(x1, (z0 + z1) / 2, 1, 0), { width: w, height: PH, floors: 4, cols: 4, pilasterEvery: 1 });
+    dress(face((x0 + x1) / 2, z0, 0, -1), { width: d, height: PH, floors: 4, cols: 3, pilasterEvery: 1 });
+    dress(face((x0 + x1) / 2, z1, 0, 1), { width: d, height: PH, floors: 4, cols: 3, pilasterEvery: 1 });
+    // broad white corner piers
+    [[x1, z0], [x1, z1]].forEach(([cx, cz]) => boxFrom(cx - 1.1, cx + 0.25, cz - 0.6, cz + 0.6, 0, PH - 0.2, M.trim));
     boxFrom(x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, PH, PH + 0.25, M.roof);
     addMesh(arch(w - 1.6, 6.4, 0.7), M.trim, x1 - 0.6, PH, (z0 + z1) / 2, Math.PI / 2);
-    addMesh(arch(w - 4.4, 4.8, 0.3, 0), M.brick, x1 - 0.2, PH + 0.45, (z0 + z1) / 2, Math.PI / 2);
+    addMesh(scaleUV(arch(w - 4.4, 4.8, 0.3, 0), 0.5), M.brick, x1 - 0.2, PH + 0.45, (z0 + z1) / 2, Math.PI / 2);
   });
 
   // centre block: cream frame, glass atrium, arched pediment, porch
@@ -1407,7 +1447,7 @@ function build(data) {
     scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#8c8f94", roughness: 1, side: THREE.DoubleSide })));
   }
 
-  [trimPool, glassPool, litPool, trunks, crowns, lampPole, lampHead].forEach(p => (p.instanceMatrix.needsUpdate = true));
+  [trimPool, plinthPool, glassPool, litPool, trunks, crowns, lampPole, lampHead].forEach(p => (p.instanceMatrix.needsUpdate = true));
   if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
 
   // --- light --------------------------------------------------------------------
@@ -1527,8 +1567,8 @@ function build(data) {
       controls.update();
       return;
     }
-    const base = portrait ? 180 : 150;
-    const radius = base + Math.sin(t * 0.05) * 26;
+    const base = portrait ? 150 : 122;
+    const radius = base + Math.sin(t * 0.05) * 44;
     const phi = 1.0 + Math.sin(t * 0.04 + 1) * 0.14;
     const k = 1 - Math.exp(-dt * (t < 10 ? 0.5 : 0.32));
     sph.radius += (radius - sph.radius) * k;
