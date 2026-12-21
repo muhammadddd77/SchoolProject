@@ -156,12 +156,6 @@ svg.lucide {
   flex-shrink: 0;
 }
 
-/* Tajik flag: red 2 / white 1 / green 2 */
-.flag-bar {
-  height: 5px;
-  background: linear-gradient(to bottom, #cc0000 0 40%, #ffffff 40% 60%, #006600 60% 100%);
-}
-
 /* Girih: tiled eight-point stars, very faint */
 .girih {
   position: absolute;
