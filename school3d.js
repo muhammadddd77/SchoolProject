@@ -56,15 +56,56 @@ if (stage && canvas && webglAvailable()) {
     entries => {
       if (entries.some(e => e.isIntersecting)) {
         io.disconnect();
-        fetch(new URL("data/district.json", document.baseURI))
-          .then(r => (r.ok ? r.json() : null))
-          .catch(() => null)
-          .then(data => build(data || { buildings: [], roads: [], areas: [], pois: [] }));
+        start();
       }
     },
     { rootMargin: "500px 0px" }
   );
   io.observe(stage);
+}
+
+// With a Google Maps Platform key in <meta name="google-maps-key">, show the real
+// photogrammetry from Google 3D Tiles; without one (or if it fails), the model.
+async function start() {
+  const data = (await fetch(new URL("data/district.json", document.baseURI))
+    .then(r => (r.ok ? r.json() : null))
+    .catch(() => null)) || { buildings: [], roads: [], areas: [], pois: [] };
+  const key = (document.querySelector('meta[name="google-maps-key"]')?.content || "").trim();
+  if (key) {
+    try {
+      const { buildGoogle } = await import("./google3d.js");
+      if (await buildGoogle({ stage, canvas, key, calm, small, spots: pinSpots(data) })) return;
+    } catch (e) {
+      console.warn("Google 3D view unavailable, showing the model instead.", e);
+    }
+  }
+  build(data);
+}
+
+// Label positions in metres (x east, height above ground, z south).
+function pinSpots(data) {
+  const spots = { pinSchool: [2, 32, 4.7] };
+  const spartak = (data.areas || []).find(a => a.n && /спартак/i.test(a.n));
+  if (spartak) {
+    const c = centroid(spartak.p);
+    spots.pinStadium = [c[0], 14, c[1]];
+  }
+  const park = (data.areas || []).find(a => a.k === "grass" && a.n);
+  if (park) {
+    const c = centroid(park.p);
+    spots.pinPark = [c[0], 8, c[1]];
+  }
+  const alif = (data.pois || []).find(p => /алиф|alif/i.test(p.n));
+  if (alif) {
+    const host = (data.buildings || []).find(b => inPoly(alif.x, alif.z, b.p));
+    spots.pinAlif = [alif.x, (host ? host.h : 20) + 4, alif.z];
+  }
+  const street = (data.roads || []).filter(r => /турсун/i.test(r.n || "")).flatMap(r => r.p);
+  if (street.length) {
+    const p = street.reduce((a, q) => (Math.abs(q[1] - 110) < Math.abs(a[1] - 110) ? q : a));
+    spots.pinStreet = [p[0], 3, p[1]];
+  }
+  return spots;
 }
 
 // ---------------------------------------------------------------------------

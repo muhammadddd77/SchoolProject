@@ -2649,3 +2649,10 @@ p {
 .building-stage.is-ready canvas {
   filter: contrast(1.07) saturate(1.12);
 }
+
+/* Google 3D mode: real imagery, its own note and the required Google attribution */
+.building-note-google { display: none; }
+.building.is-google .building-note-google { display: block; }
+.building.is-google .building-note:not(.building-note-google) { display: none; }
+.building-stage[data-source="google"] canvas { filter: none; }
+.map-credit img { height: 12px; width: auto; vertical-align: -2px; margin-right: 2px; }

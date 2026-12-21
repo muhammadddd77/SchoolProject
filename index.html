@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#071226" />
+    <!-- Google Maps Platform key for the real 3D view (Map Tiles API). Empty = OpenStreetMap model. -->
+    <meta name="google-maps-key" content="" />
     <title>Гимназия имени Асадулло Гуломова — Душанбе</title>
     <meta
       name="description"
@@ -41,7 +43,9 @@
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "3d-tiles-renderer": "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.js",
+          "3d-tiles-renderer/plugins": "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.plugins.js"
         }
       }
     </script>
@@ -222,6 +226,7 @@
               <span data-i18n="b_route">Маршрут в Яндекс Картах</span>
             </a>
             <p class="building-note" data-i18n="b_note">Дома, улицы и форма здания взяты с карты OpenStreetMap, этажность тоже оттуда. Фасады соседей условные, фасад гимназии собран по фотографиям. В тёмной теме сумерки и горят окна.</p>
+            <p class="building-note building-note-google" data-i18n="b_note_g">Это настоящая 3D-съёмка Google: дома, деревья и дороги такие, какими их сняли с воздуха. Метки поставлены по карте OpenStreetMap.</p>
           </div>
 
           <figure class="building-stage" id="buildingStage">
