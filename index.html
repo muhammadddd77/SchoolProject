@@ -206,7 +206,7 @@
         <div class="wrap building-grid">
           <div class="building-copy reveal">
             <h2 class="section-title" id="buildingTitle" data-i18n="b_h">Здание на улице Мирзо Турсунзаде</h2>
-            <p class="building-lead" data-i18n="b_p">Кирпично-красные крылья с белыми пилястрами, стеклянный вход под аркой и четыре колонны у крыльца. Камера облетает квартал, как дрон: рядом улица Мирзо Турсунзаде, стадион «Спартак» и новые высотки. Потяните кадр, чтобы осмотреться самому.</p>
+            <p class="building-lead" data-i18n="b_p">Здание стоит фасадом на улицу Мирзо Турсунзаде: 63 метра кирпича с белыми пилястрами, стеклянный вход под аркой и три крыла во двор. Камера облетает квартал, как дрон. Напротив стадион «Спартак», севернее офис «Алиф». Потяните кадр, чтобы осмотреться самому.</p>
             <dl class="building-facts">
               <div>
                 <dt data-i18n="contact_addr">Адрес</dt>
@@ -214,14 +214,14 @@
               </div>
               <div>
                 <dt data-i18n="b_near_t">Рядом</dt>
-                <dd data-i18n="b_near">Стадион «Спартак»</dd>
+                <dd data-i18n="b_near">Стадион «Спартак», офис «Алиф»</dd>
               </div>
             </dl>
             <a class="btn btn-primary" href="https://yandex.tj/maps/org/gimnaziya_imeni_asadullo_gulomova/158922848218/" target="_blank" rel="noopener">
               <i data-lucide="navigation"></i>
               <span data-i18n="b_route">Маршрут в Яндекс Картах</span>
             </a>
-            <p class="building-note" data-i18n="b_note">Модель приблизительная: здание собрано по фотографиям фасада, соседние дома условные. Небо снято на настоящих панорамах; в тёмной теме сумерки и горят окна.</p>
+            <p class="building-note" data-i18n="b_note">Дома, улицы и форма здания взяты с карты OpenStreetMap, этажность тоже оттуда. Фасады соседей условные, фасад гимназии собран по фотографиям. В тёмной теме сумерки и горят окна.</p>
           </div>
 
           <figure class="building-stage" id="buildingStage">
@@ -245,6 +245,7 @@
               <span class="hud-corner hud-bl"></span><span class="hud-corner hud-br"></span>
               <span class="hud-rec">REC</span>
               <span class="hud-time" id="hudTime">00:00:00:00</span>
+              <span class="hud-head" id="hudHead">N 000°</span>
               <span class="hud-data">
                 <span>38.5801° N&nbsp;&nbsp;68.7933° E</span>
                 <span>H <b id="hudAlt">0 m</b>&nbsp;&nbsp;D <b id="hudDist">0 m</b></span>
@@ -252,6 +253,14 @@
               <span class="hud-reticle"></span>
             </div>
             <div class="drone-grain" aria-hidden="true"></div>
+            <div class="map-pins" aria-hidden="true">
+              <span class="map-pin map-pin-main" id="pinSchool"><span data-i18n="pin_school">Гимназия</span></span>
+              <span class="map-pin" id="pinStadium"><span data-i18n="pin_stadium">Стадион «Спартак»</span></span>
+              <span class="map-pin map-pin-alif" id="pinAlif"><span data-i18n="pin_alif">Алиф</span></span>
+              <span class="map-pin map-pin-street" id="pinStreet"><span data-i18n="pin_street">ул. Мирзо Турсунзаде</span></span>
+              <span class="map-pin" id="pinPark"><span data-i18n="pin_park">Детский парк</span></span>
+            </div>
+            <small class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>
             <figcaption class="building-hint">
               <i data-lucide="rotate-3d"></i>
               <span data-i18n="b_hint">Потяните, чтобы повернуть</span>

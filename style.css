@@ -2492,3 +2492,160 @@ p {
 .building-hint {
   white-space: nowrap;
 }
+
+/* ---------- Map pins over the drone view ---------- */
+.map-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.map-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  will-change: transform;
+}
+
+.building-stage.is-ready .map-pin.is-on {
+  opacity: 1;
+}
+
+.map-pin > span {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(10, 16, 28, 0.78);
+  color: #fff;
+  font: 600 12px/1.2 var(--font-ui);
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* the stem down to the exact spot */
+.map-pin::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: rgba(10, 16, 28, 0.6);
+}
+
+.map-pin > span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.map-pin-main > span {
+  background: #d6ad58;
+  color: #1a1206;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.map-pin-alif > span {
+  background: #1f9d55;
+}
+
+.map-pin-street > span {
+  background: rgba(255, 255, 255, 0.9);
+  color: #222;
+  font-weight: 500;
+}
+
+.hud-head {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+}
+
+.map-credit {
+  position: absolute;
+  left: 46px;
+  bottom: 21px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.map-credit a {
+  color: inherit;
+}
+
+.building-stage.is-ready .map-credit {
+  opacity: 1;
+}
+
+/* ---------- Phone: the drone view goes edge to edge ---------- */
+@media (max-width: 700px) {
+  .building {
+    overflow: hidden;
+  }
+
+  .building-stage {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    aspect-ratio: auto;
+    height: min(76svh, 620px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .hud-corner {
+    width: 16px;
+    height: 16px;
+  }
+
+  .hud-tl, .hud-tr { top: 12px; }
+  .hud-bl, .hud-br { bottom: 12px; }
+  .hud-tl, .hud-bl { left: 12px; }
+  .hud-tr, .hud-br { right: 12px; }
+
+  .hud-rec { top: 18px; left: 36px; }
+  .hud-time { top: 18px; right: 36px; }
+  .hud-head { top: 16px; }
+  .hud-data { right: 36px; bottom: 18px; }
+  .map-credit { left: 36px; bottom: 18px; }
+
+  .building-hint {
+    bottom: 54px;
+  }
+
+  .map-pin > span {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .map-pin-main > span {
+    font-size: 12px;
+  }
+}
+
+/* camera-style grade: a touch more contrast and colour, like drone footage */
+.building-stage.is-ready canvas {
+  filter: contrast(1.07) saturate(1.12);
+}
