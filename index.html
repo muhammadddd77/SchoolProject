@@ -228,6 +228,7 @@
             <p class="building-note building-note-google" data-i18n="b_note_g">Это настоящая 3D-съёмка Google: дома, деревья и дороги такие, какими их сняли с воздуха. Метки поставлены по карте OpenStreetMap.</p>
           </div>
 
+          <div class="building-view">
           <figure class="building-stage" id="buildingStage">
             <img
               class="building-fallback"
@@ -240,8 +241,9 @@
             />
             <canvas
               id="schoolCanvas"
-              role="img"
-              aria-label="3D-модель здания гимназии"
+              tabindex="0"
+              role="application"
+              aria-label="3D-модель гимназии. Стрелки поворачивают, плюс и минус меняют расстояние"
               data-i18n-aria="b_canvas"
             ></canvas>
             <div class="drone-hud" aria-hidden="true">
@@ -257,19 +259,41 @@
               <span class="hud-reticle"></span>
             </div>
             <div class="drone-grain" aria-hidden="true"></div>
-            <div class="map-pins" aria-hidden="true">
-              <span class="map-pin map-pin-main" id="pinSchool"><span data-i18n="pin_school">Гимназия</span></span>
-              <span class="map-pin" id="pinStadium"><span data-i18n="pin_stadium">Стадион «Спартак»</span></span>
-              <span class="map-pin map-pin-alif" id="pinAlif"><span data-i18n="pin_alif">Алиф</span></span>
-              <span class="map-pin map-pin-street" id="pinStreet"><span data-i18n="pin_street">ул. Мирзо Турсунзаде</span></span>
-              <span class="map-pin" id="pinPark"><span data-i18n="pin_park">Детский парк</span></span>
+            <div class="map-pins">
+              <button type="button" class="map-pin map-pin-main" id="pinSchool"><span data-i18n="pin_school">Гимназия</span></button>
+              <button type="button" class="map-pin" id="pinStadium"><span data-i18n="pin_stadium">Стадион «Спартак»</span></button>
+              <button type="button" class="map-pin map-pin-alif" id="pinAlif"><span data-i18n="pin_alif">Алиф</span></button>
+              <button type="button" class="map-pin map-pin-street" id="pinStreet"><span data-i18n="pin_street">ул. Мирзо Турсунзаде</span></button>
+              <button type="button" class="map-pin" id="pinPark"><span data-i18n="pin_park">Детский парк</span></button>
             </div>
             <small class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>
             <figcaption class="building-hint">
               <i data-lucide="rotate-3d"></i>
-              <span data-i18n="b_hint">Потяните, чтобы повернуть</span>
+              <span class="hint-mouse" data-i18n="b_hint">Тяните мышью, приближайте Ctrl + колесом</span>
+              <span class="hint-touch" data-i18n="b_hint_touch">Тяните пальцем, приближайте двумя</span>
             </figcaption>
+            <div class="view-tools" role="group" aria-label="Управление 3D" data-i18n-aria="v_tools">
+              <button type="button" id="toolIn" aria-label="Ближе" data-i18n-aria="v_in"><i data-lucide="plus"></i></button>
+              <button type="button" id="toolOut" aria-label="Дальше" data-i18n-aria="v_out"><i data-lucide="minus"></i></button>
+              <button type="button" id="toolFly" aria-pressed="true" aria-label="Облёт дроном" data-i18n-aria="v_fly">
+                <i data-lucide="pause" class="when-on"></i><i data-lucide="play" class="when-off"></i>
+              </button>
+              <button type="button" id="toolTime" aria-pressed="false" aria-label="Вечер" data-i18n-aria="v_time">
+                <i data-lucide="sun" class="when-on"></i><i data-lucide="moon" class="when-off"></i>
+              </button>
+              <button type="button" id="toolFull" aria-pressed="false" aria-label="На весь экран" data-i18n-aria="v_full">
+                <i data-lucide="minimize" class="when-on"></i><i data-lucide="maximize" class="when-off"></i>
+              </button>
+            </div>
           </figure>
+          <div class="view-bar" role="group" aria-label="Виды" data-i18n-aria="v_views">
+            <button type="button" data-view="facade" aria-pressed="false" data-i18n="v_facade">Фасад</button>
+            <button type="button" data-view="entrance" aria-pressed="false" data-i18n="v_entrance">Вход</button>
+            <button type="button" data-view="street" aria-pressed="false" data-i18n="v_street">С улицы</button>
+            <button type="button" data-view="yard" aria-pressed="false" data-i18n="v_yard">Двор</button>
+            <button type="button" data-view="top" aria-pressed="false" data-i18n="v_top">Сверху</button>
+          </div>
+          </div>
         </div>
       </section>
 
