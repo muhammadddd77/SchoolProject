@@ -2122,7 +2122,7 @@ function build(data) {
     day: { fog: "#c6cfd8", exposure: 0.95, sun: "#fff3e2", sunI: 4.6, sunPos: [165, 255, 160], env: 0.6, bg: 1, bloom: 0, paint: 2.2, paintBg: 1.3 },
     dusk: { fog: "#57525e", exposure: 0.62, sun: "#ff9a5c", sunI: 1.1, sunPos: [-320, 60, 160], env: 0.22, bg: 0.42, bloom: 0.35, paint: 9, paintBg: 2.6 }
   };
-  let inside = false; // the visitor is in the corridor
+  let inside = false; // the visitor is in the hall
   let timeChoice = null; // set by the day/evening button, otherwise follows the site theme
   const themeMode = () => timeChoice || (document.documentElement.getAttribute("data-theme") === "light" ? "day" : "dusk");
 
@@ -2188,6 +2188,7 @@ function build(data) {
       scene.background = scene.environment = sky;
       scene.environmentIntensity = t.env;
       scene.backgroundIntensity = t.bg;
+      if (inside) dressInside(); // the sky outside the windows has changed too
     }
   }
 
@@ -2394,26 +2395,33 @@ function build(data) {
     if (e.key === "Escape" && isFull()) setFull(false);
   });
 
-  // --- inside: the ground-floor corridor -------------------------------------------------
+  // --- inside: the hall, the stairs and the second floor (interior3d.js) ------------------
   const fade = document.getElementById("viewFade");
   const enterBtn = document.getElementById("enterBtn");
   const walkPad = document.getElementById("walkPad");
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  let corridor = null;
+  const roomBar = document.getElementById("roomBar");
+  let rooms = null;
   let entering = false;
   let openedFull = false; // on phones the walk takes the whole screen
 
-  // the corridor has painted contact shadows, so ambient occlusion is only for the street
-  function lens(sc, cam) {
-    renderPass.scene = sc;
-    renderPass.camera = cam;
-    if (gtao) gtao.enabled = !inside && level < 1;
+  // what is seen through the windows of the hall: this very street, from the entrance
+  let streetShot = null;
+  function streetView(kind) {
+    const w = small ? 1024 : 2048;
+    streetShot = streetShot || new THREE.WebGLRenderTarget(w, w / 2, { type: THREE.HalfFloatType, samples: 4 });
+    const eye = new THREE.PerspectiveCamera(66, 2, 1, 5000);
+    eye.position.set(15.5, 4, porchFace ? porchFace.cz : 4.75);
+    eye.lookAt(80, 4, eye.position.z);
+    const was = renderer.getRenderTarget();
+    renderer.setRenderTarget(streetShot);
+    renderer.render(scene, eye);
+    renderer.setRenderTarget(was);
+    return { texture: streetShot.texture, exposure: TIME[kind].exposure };
   }
   function dressInside() {
-    const t = corridor.setTime(themeMode());
+    const t = rooms.setTime(themeMode());
     renderer.toneMappingExposure = t.exposure;
-    bloom.strength = t.bloom;
-    bloom.enabled = t.bloom > 0;
   }
   async function enter() {
     if (inside || entering) return;
@@ -2426,8 +2434,13 @@ function build(data) {
       setFull(true);
     }
     enterBtn.setAttribute("aria-pressed", "true");
-    const code = import("./corridor3d.js");
-    code.catch(() => {});
+    // the rooms load while the camera walks up to the doors
+    const opening = import("./interior3d.js").then(({ buildInterior }) => {
+      rooms = rooms || buildInterior({ renderer, small, calm, street: streetView, changed: () => inside && dressInside() });
+      rooms.resize(W, Hh, renderer.getPixelRatio());
+      return rooms.prepare(themeMode());
+    });
+    opening.catch(() => {});
     // walk up to the doors, then the frame goes white as if stepping in from the street
     const s = new THREE.Spherical().setFromVector3(new THREE.Vector3(1, 0.03, 0));
     s.radius = 4;
@@ -2436,30 +2449,25 @@ function build(data) {
     fade.classList.add("is-on");
     await wait(420);
     try {
-      const { buildCorridor } = await code;
-      corridor = corridor || buildCorridor({ renderer, small, calm });
-      corridor.reset();
-      corridor.resize(W, Hh, renderer.getPixelRatio());
+      await opening;
+      rooms.reset();
+      rooms.resize(W, Hh, renderer.getPixelRatio());
       inside = true;
       move = null;
-      lens(corridor.scene, corridor.camera);
       settled = false;
       before = frame = 0;
       outside = level;
-      level = Math.max(1, level); // step 1 only turns ambient occlusion off, and it is off in here
+      level = Math.max(1, level); // step 1 only turns ambient occlusion off, and there is none in here
+      rooms.quality(level);
       dressInside();
-      renderer.setRenderTarget(composer.readBuffer);
-      await Promise.race([renderer.compileAsync(corridor.scene, corridor.camera), wait(4000)]);
-      renderer.setRenderTarget(null);
       stage.classList.add("is-inside");
-      walkPad.hidden = false;
+      walkPad.hidden = roomBar.hidden = false;
       canvas.focus({ preventScroll: true });
-      // a slow connection may still be compiling: let two frames through before the reveal
+      // let a few frames through before the reveal
       await wait(120);
     } catch (e) {
-      console.warn("The corridor could not be opened.", e);
+      console.warn("The hall could not be opened.", e);
       inside = false;
-      lens(scene, camera);
       applyTimeOfDay();
       controls.enabled = true;
       enterBtn.setAttribute("aria-pressed", "false");
@@ -2484,12 +2492,11 @@ function build(data) {
     }
     openedFull = false;
     inside = false;
-    corridor.setWalk(0);
-    walkPad.hidden = true;
+    rooms.setWalk(0);
+    walkPad.hidden = roomBar.hidden = true;
     stage.classList.remove("is-inside");
     enterBtn.setAttribute("aria-pressed", "false");
     setLevel(outside);
-    lens(scene, camera);
     renderer.shadowMap.needsUpdate = true;
     applyTimeOfDay();
     look.set(8.6, 3, 4.75);
@@ -2518,8 +2525,8 @@ function build(data) {
     drag.x = e.clientX;
     drag.y = e.clientY;
     drag.far += Math.abs(dx) + Math.abs(dy);
-    const k = (corridor.camera.fov * Math.PI) / 180 / Hh;
-    corridor.turn(dx * k * 1.15, dy * k * 1.15);
+    const k = (rooms.camera.fov * Math.PI) / 180 / Hh;
+    rooms.turn(dx * k * 1.15, dy * k * 1.15);
   });
   const drop = e => {
     if (!inside || !drag || drag.id !== e.pointerId) return;
@@ -2527,7 +2534,7 @@ function build(data) {
     drag = null;
     if (!tap) return;
     const r = canvas.getBoundingClientRect();
-    corridor.walkTo(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
+    rooms.walkTo(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
   };
   canvas.addEventListener("pointerup", drop);
   canvas.addEventListener("pointercancel", drop);
@@ -2535,35 +2542,46 @@ function build(data) {
   // hold a button or a key to walk
   walkPad.querySelectorAll("[data-walk]").forEach(b => {
     const dir = Number(b.dataset.walk);
-    const stop = () => corridor?.setWalk(0);
+    const stop = () => rooms?.setWalk(0);
     b.addEventListener("pointerdown", e => {
       e.preventDefault();
-      corridor?.setWalk(dir);
+      rooms?.setWalk(dir);
       b.setPointerCapture(e.pointerId);
     });
     ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(n => b.addEventListener(n, stop));
     b.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        corridor?.setWalk(dir);
+        rooms?.setWalk(dir);
       }
     });
     b.addEventListener("keyup", stop);
     b.addEventListener("contextmenu", e => e.preventDefault());
   });
+  // the hall, the second floor, the corridor: walk there, a second press goes at once
+  const roomBtns = [...roomBar.querySelectorAll("[data-room]")];
+  roomBtns.forEach(b => b.addEventListener("click", () => inside && rooms.visit(b.dataset.room)));
+  let roomNow = "";
+  function markRoom() {
+    const r = rooms.room();
+    if (r === roomNow) return;
+    roomNow = r;
+    roomBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.room === r)));
+  }
+
   const WALK = { ArrowUp: 1, KeyW: 1, ArrowDown: -1, KeyS: -1 };
   canvas.addEventListener("keydown", e => {
     if (!inside) return;
-    if (WALK[e.code]) corridor.setWalk(WALK[e.code]);
-    else if (e.code === "ArrowLeft" || e.code === "KeyA") corridor.turn(0.16, 0);
-    else if (e.code === "ArrowRight" || e.code === "KeyD") corridor.turn(-0.16, 0);
+    if (WALK[e.code]) rooms.setWalk(WALK[e.code]);
+    else if (e.code === "ArrowLeft" || e.code === "KeyA") rooms.turn(0.16, 0);
+    else if (e.code === "ArrowRight" || e.code === "KeyD") rooms.turn(-0.16, 0);
     else return;
     e.preventDefault();
   });
   canvas.addEventListener("keyup", e => {
-    if (inside && WALK[e.code]) corridor.setWalk(0);
+    if (inside && WALK[e.code]) rooms.setWalk(0);
   });
-  canvas.addEventListener("blur", () => inside && corridor.setWalk(0));
+  canvas.addEventListener("blur", () => inside && rooms.setWalk(0));
 
   if (calm) {
     sph.set(160, 1.02, Math.PI / 2 + 0.5);
@@ -2657,7 +2675,7 @@ function build(data) {
     portrait = width / height < 1.05;
     camera.fov = portrait ? 56 : 38;
     camera.updateProjectionMatrix();
-    corridor?.resize(width, height, ratio);
+    rooms?.resize(width, height, ratio);
   }
   new ResizeObserver(resize).observe(stage);
 
@@ -2677,11 +2695,12 @@ function build(data) {
   let avg = 16;
   let before = 0;
   let settled = false;
-  let outside = 0; // the level to go back to on leaving the corridor
+  let outside = 0; // the level to go back to on leaving the building
   let lastNow = performance.now();
   function setLevel(n) {
     level = n;
-    if (gtao) gtao.enabled = n < 1 && !inside;
+    if (gtao) gtao.enabled = n < 1;
+    if (inside) rooms.quality(n);
     cap = [pr, pr, Math.min(pr, 1.25), 1][n];
     resize();
   }
@@ -2710,8 +2729,9 @@ function build(data) {
     adapt();
 
     if (inside) {
-      corridor.step(dt);
-      composer.render(dt);
+      rooms.step(dt);
+      markRoom();
+      rooms.render();
       return;
     }
     droneStep(t, dt);
@@ -2753,7 +2773,7 @@ function build(data) {
     placePins();
   });
 
-  if (location.search.includes("debug3d")) window.__s3d = { enter, leave, room: () => corridor, stats: () => ({ avg, level, inside }), renderer, composer, scene, camera, look, goView, step: droneStep, warp: sec => { for (let i = 0; i < sec * 30; i++) { tWarp += 1 / 30; droneStep(clock.elapsedTime + tWarp, 1 / 30); } } };
+  if (location.search.includes("debug3d")) window.__s3d = { enter, leave, room: () => rooms, stats: () => ({ avg, level, inside }), renderer, composer, scene, camera, look, goView, step: droneStep, warp: sec => { for (let i = 0; i < sec * 30; i++) { tWarp += 1 / 30; droneStep(clock.elapsedTime + tWarp, 1 / 30); } } };
 
   resize();
   applyTimeOfDay();

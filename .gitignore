@@ -21,3 +21,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+
+# 3D build: temporary files
+models/build/out/
+__pycache__/

@@ -152,7 +152,7 @@
         <div class="wrap building-grid">
           <div class="building-copy reveal">
             <h2 class="section-title" id="buildingTitle" data-i18n="b_h">Здание на улице Мирзо Турсунзаде</h2>
-            <p class="building-lead" data-i18n="b_p">63 метра красной плитки с белыми пилястрами, стеклянный вход под аркой и три крыла во двор. Облетите здание, как на дроне, или зайдите внутрь и пройдите по коридору до парадной лестницы.</p>
+            <p class="building-lead" data-i18n="b_p">63 метра красной плитки с белыми пилястрами, стеклянный вход под аркой и три крыла во двор. Облетите здание, как на дроне, или зайдите внутрь: большой холл, парадная лестница и коридор на втором этаже.</p>
             <dl class="building-facts">
               <div>
                 <dt data-i18n="contact_addr">Адрес</dt>
@@ -167,7 +167,7 @@
               <i data-lucide="navigation"></i>
               <span data-i18n="b_route">Маршрут в Яндекс Картах</span>
             </a>
-            <p class="building-note" data-i18n="b_note">Дома, улицы и форма здания взяты с карты OpenStreetMap. Фасады соседей условные. Фасад гимназии и коридор собраны по фотографиям, планировка внутри условная.</p>
+            <p class="building-note" data-i18n="b_note">Дома, улицы и форма здания взяты с карты OpenStreetMap, фасады соседей условные. Фасад гимназии собран по фотографиям. Холл и второй этаж внутри созданы для модели, это не план здания.</p>
             <p class="building-note building-note-google" data-i18n="b_note_g">Это настоящая 3D-съёмка Google: дома, деревья и дороги такие, какими их сняли с воздуха. Метки поставлены по карте OpenStreetMap.</p>
           </div>
 
@@ -186,7 +186,7 @@
               id="schoolCanvas"
               tabindex="0"
               role="application"
-              aria-label="3D-модель гимназии. Стрелки поворачивают, плюс и минус меняют расстояние"
+              aria-label="3D-модель гимназии. Стрелки поворачивают, плюс и минус меняют расстояние. Внутри стрелки вверх и вниз ведут вперёд и назад"
               data-i18n-aria="b_canvas"
             ></canvas>
             <div class="drone-hud" aria-hidden="true">
@@ -229,7 +229,12 @@
               </button>
             </div>
             <div class="view-fade" id="viewFade" aria-hidden="true"><span></span></div>
-            <div class="walk-pad" id="walkPad" role="group" aria-label="Движение по коридору" data-i18n-aria="w_pad" hidden>
+            <div class="room-bar" id="roomBar" role="group" aria-label="Куда пройти" data-i18n-aria="w_rooms" hidden>
+              <button type="button" data-room="hall" aria-pressed="true" data-i18n="w_hall">Холл</button>
+              <button type="button" data-room="upper" aria-pressed="false" data-i18n="w_upper">2 этаж</button>
+              <button type="button" data-room="wing" aria-pressed="false" data-i18n="w_wing">Коридор</button>
+            </div>
+            <div class="walk-pad" id="walkPad" role="group" aria-label="Движение внутри" data-i18n-aria="w_pad" hidden>
               <button type="button" class="walk-exit" id="leaveBtn"><i data-lucide="log-out"></i><span data-i18n="w_leave">Выйти</span></button>
               <button type="button" class="walk-step" data-walk="-1" aria-label="Назад" data-i18n-aria="w_back"><i data-lucide="arrow-down"></i></button>
               <button type="button" class="walk-step walk-go" data-walk="1" aria-label="Вперёд" data-i18n-aria="w_go"><i data-lucide="arrow-up"></i></button>
