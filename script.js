@@ -7,19 +7,39 @@
   // Each item links to the real post on @gym.asadullo.gulomov.
   const POSTS = [
     {
-      img: "images/insta_school_1.jpg",
-      url: "https://www.instagram.com/p/DeL5_DJzo-W/",
-      date: { ru: "7 октября 2026", tj: "7 октябри 2026", en: "October 7, 2026" },
-      label: { ru: "День языка", tj: "Рӯзи забон", en: "Language Day" },
-      title: {
-        ru: "День государственного языка в гимназии",
-        tj: "Рӯзи забони давлатӣ дар гимназия",
-        en: "State Language Day at the gymnasium"
-      },
+      img: "images/russian_week.jpg",
+      url: "https://www.instagram.com/p/DhAjhpAH2C7/",
+      date: { ru: "16 декабря 2026", tj: "16 декабри 2026", en: "December 16, 2026" },
+      label: { ru: "Русский язык", tj: "Забони русӣ", en: "Russian Week" },
+      title: { ru: "Неделя русского языка", tj: "Ҳафтаи забони русӣ", en: "Russian Language Week" },
       text: {
-        ru: "В гимназии отметили День государственного языка Республики Таджикистан.",
-        tj: "Дар гимназия Рӯзи забони давлатии Ҷумҳурии Тоҷикистон таҷлил гардид.",
-        en: "The gymnasium celebrated the State Language Day of the Republic of Tajikistan."
+        ru: "10 «В» и 10 «Д» соревновались на открытом уроке, провести его помогал 11 «В».",
+        tj: "Синфҳои 10 «В» ва 10 «Д» дар дарси кушод мусобиқа карданд, синфи 11 «В» дар баргузорӣ кумак кард.",
+        en: "Classes 10 V and 10 D competed at an open lesson; class 11 V helped to run it."
+      }
+    },
+    {
+      img: "images/lesson_5a.jpg",
+      url: "https://www.instagram.com/p/Dg5J7N4HyPz/",
+      date: { ru: "13 декабря 2026", tj: "13 декабри 2026", en: "December 13, 2026" },
+      label: { ru: "5 «А»", tj: "5 «А»", en: "Class 5 A" },
+      title: { ru: "Классный час в 5 «А»", tj: "Соати тарбиявӣ дар синфи 5 «А»", en: "Class hour in 5 A" },
+      text: {
+        ru: "Говорили о том, чем коррупция вредит обществу.",
+        tj: "Мавзӯъ: «Коррупсия зуҳуроти номатлуби ҷомеа».",
+        en: "The topic was how corruption harms society."
+      }
+    },
+    {
+      img: "images/awards_6b.jpg",
+      url: "https://www.instagram.com/p/Dgke8o3n0Es/",
+      date: { ru: "5 декабря 2026", tj: "5 декабри 2026", en: "December 5, 2026" },
+      label: { ru: "6 «Б»", tj: "6 «Б»", en: "Class 6 B" },
+      title: { ru: "6 «Б» победил в конкурсе", tj: "Ғолибияти синфи 6 «Б»", en: "Class 6 B wins a contest" },
+      text: {
+        ru: "Ученики участвовали в конкурсе «Ту қалби Тоҷикистон — Душанбе» и вернулись с наградами.",
+        tj: "Хонандагон дар озмуни «Ту қалби Тоҷикистон — Душанбе» иштирок карда, ғолиб омаданд.",
+        en: "The students took part in “Tu qalbi Tojikiston — Dushanbe” and came back with awards."
       }
     },
     {
@@ -52,6 +72,7 @@
     },
     {
       img: "images/insta_school_5.jpg",
+      storyOnly: true,
       url: "https://www.instagram.com/p/DeGXDteTBUE/",
       date: { ru: "4 октября 2026", tj: "4 октябри 2026", en: "October 4, 2026" },
       label: { ru: "11 «Г»", tj: "11 «Г»", en: "Class 11 G" },
@@ -84,6 +105,7 @@
     },
     {
       img: "images/insta_school_7.jpg",
+      storyOnly: true,
       url: "https://www.instagram.com/p/DeNldQuzTau/",
       date: null,
       label: { ru: "История", tj: "Таърих", en: "History" },
@@ -150,12 +172,30 @@
       hero_title2: "Асадулло Гуломова",
       hero_text: "Государственная гимназия в Душанбе, район Исмоили Сомони. Обучение на таджикском, русском и английском языках.",
       cta_about: "О гимназии",
-      cta_insta: "Мы в Instagram",
+      nav_teachers: "Учителя",
+      cta_enter: "Зайти в гимназию",
+      v_inside: "Зайти внутрь",
+      w_pad: "Движение по коридору",
+      w_leave: "Выйти",
+      w_back: "Назад",
+      w_go: "Вперёд",
+      p1: "Одилзода Маликноз Абухалим",
+      p1r: "Директор",
+      p2: "Рахимов Джамшед",
+      p2r: "Первый заместитель директора, заместитель по учебной работе",
+      p3: "Гафурова Табассум",
+      p3r: "Заместитель директора по воспитательной работе",
+      p4: "Неделя русского языка",
+      p4r: "Педагоги на открытом уроке-соревновании 10 «В» и 10 «Д»",
+      p5: "Классный час в 5 «А»",
+      p5r: "Ведёт классный руководитель Табассум Гафурова",
+      life_cap: "6 «Б» с наградами конкурса «Ту қалби Тоҷикистон — Душанбе»",
       hero_alt: "Здание гимназии имени Асадулло Гуломова",
-      nav_life: "Жизнь",
+      g_class: "Ученики гимназии в классе",
+      hero_note: "3D-модель по фотографиям здания",
       nav_building: "Здание",
       b_h: "Здание на улице Мирзо Турсунзаде",
-      b_p: "Здание стоит фасадом на улицу Мирзо Турсунзаде: 63 метра красной плитки с белыми пилястрами, стеклянный вход под аркой и три крыла во двор. Камера облетает квартал, как дрон. Напротив стадион «Спартак», севернее офис «Алиф». Потяните кадр, чтобы осмотреться самому.",
+      b_p: "63 метра красной плитки с белыми пилястрами, стеклянный вход под аркой и три крыла во двор. Облетите здание, как на дроне, или зайдите внутрь и пройдите по коридору до парадной лестницы.",
       pin_school: "Гимназия",
       pin_stadium: "Стадион «Спартак»",
       pin_alif: "Алиф",
@@ -166,8 +206,8 @@
       b_near: "Стадион «Спартак», офис «Алиф»",
       b_route: "Маршрут в Яндекс Картах",
       b_note_g: "Это настоящая 3D-съёмка Google: дома, деревья и дороги такие, какими их сняли с воздуха. Метки поставлены по карте OpenStreetMap.",
-      b_note: "Дома, улицы и форма здания взяты с карты OpenStreetMap, этажность тоже оттуда. Фасады соседей условные, фасад гимназии собран по фотографиям. В тёмной теме сумерки и горят окна.",
-      b_canvas: "3D-модель гимназии. Стрелки поворачивают, плюс и минус меняют расстояние",
+      b_note: "Дома, улицы и форма здания взяты с карты OpenStreetMap. Фасады соседей условные. Фасад гимназии и коридор собраны по фотографиям, планировка внутри условная.",
+      b_canvas: "3D-модель гимназии. Стрелки поворачивают, плюс и минус меняют расстояние. В коридоре стрелки вверх и вниз ведут вперёд и назад",
       b_hint: "Тяните мышью, приближайте Ctrl + колесом",
       b_hint_touch: "Тяните пальцем, приближайте двумя",
       v_tools: "Управление 3D",
@@ -207,7 +247,6 @@
       a4: "Гимназия № 9 имени Низами Гянджеви. Сейчас она носит имя Асадулло Гуломова.",
       q5: "Где следить за новостями?",
       a5: "В Instagram @gym.asadullo.gulomov: там публикуются фото и видео с мероприятий, а сторис собраны по учебным годам.",
-      hero_badge: "Знания. Личность. Будущее.",
       stories_h: "Сторис из Instagram",
       stories_hint: "Нажмите, чтобы открыть",
       city_alt: "Центр Душанбе с монументом Исмоили Сомони и флагштоком",
@@ -222,8 +261,6 @@
       about_p: "Уроки, проекты, олимпиады и школьные праздники складываются в одну систему: ученик получает знания и учится применять их.",
       about_side: "Кроме учебной программы гимназисты учатся критически мыслить, создавать новое и работать в команде.",
       about_alt: "Педагоги гимназии на торжественном мероприятии",
-      library_alt: "Национальная библиотека Таджикистана и фонтаны, Душанбе",
-      library_cap: "Национальная библиотека Таджикистана, Душанбе",
       values_eyebrow: "Ценности",
       values_h: "Три опоры гимназии",
       values_intro: "На этих направлениях строятся учёба и воспитание.",
@@ -234,10 +271,8 @@
       v3: "Уверенное будущее",
       v3p: "Подготовка к поступлению в ведущие вузы страны и мира.",
       lead_eyebrow: "Руководство",
-      lead_h: "Руководство и педагоги",
-      lead_p: "Руководство гимназии объединяет педагогов, учеников и родителей вокруг общей цели: качественного образования и воспитания граждан Республики Таджикистан.",
-      lead_note: "Педагоги работают с каждым учеником индивидуально и строго спрашивают с себя.",
-      lead_alt: "Выступление на мероприятии гимназии",
+      lead_h: "Учителя и руководство",
+      lead_p: "Директор, заместители и уроки гимназии. Листайте вбок.",
       insta_text: "Новости, фото и видео с мероприятий гимназии.",
       insta_followers: "подписчика",
       insta_city: "Душанбе",
@@ -248,7 +283,6 @@
       open_insta: "Открыть в Instagram",
       gallery_h: "Галерея",
       gallery_intro: "Фотографии с уроков, праздников и школьных мероприятий.",
-      g_fest: "Праздник во дворе гимназии",
       g_speech: "Ученицы выступают на школьной линейке",
       g_building: "Здание гимназии",
       contact_eyebrow: "Контакты",
@@ -261,7 +295,6 @@
       footer_copy: "© 2026 Гимназия имени Асадулло Гуломова, Душанбе",
       footer_credits: "Фото Душанбе: Wikimedia Commons, лицензии CC BY и CC BY-SA. Авторы указаны на фотографиях.",
       dock_home: "Главная",
-      dock_about: "О нас",
       dock_gallery: "Галерея",
       dock_contacts: "Контакты"
     },
@@ -286,12 +319,30 @@
       hero_title2: "Асадулло Ғуломов",
       hero_text: "Гимназияи давлатӣ дар шаҳри Душанбе, ноҳияи Исмоили Сомонӣ. Таълим бо забонҳои тоҷикӣ, русӣ ва англисӣ.",
       cta_about: "Дар бораи гимназия",
-      cta_insta: "Мо дар Instagram",
+      nav_teachers: "Омӯзгорон",
+      cta_enter: "Дохил шавед",
+      v_inside: "Ба дарун",
+      w_pad: "Ҳаракат дар долон",
+      w_leave: "Баромад",
+      w_back: "Ба ақиб",
+      w_go: "Ба пеш",
+      p1: "Одилзода Маликноз Абуҳалим",
+      p1r: "Директор",
+      p2: "Раҳимов Ҷамшед",
+      p2r: "Муовини аввали директор ва муовини таълимии гимназия",
+      p3: "Ғафурова Табассум",
+      p3r: "Муовини директор оид ба корҳои тарбиявӣ",
+      p4: "Ҳафтаи забони русӣ",
+      p4r: "Омӯзгорон дар дарси кушоди мусобиқавии синфҳои 10 «В» ва 10 «Д»",
+      p5: "Соати тарбиявӣ дар синфи 5 «А»",
+      p5r: "Роҳбари синф Табассум Ғафурова",
+      life_cap: "Синфи 6 «Б» бо ҷоизаҳои озмуни «Ту қалби Тоҷикистон — Душанбе»",
       hero_alt: "Бинои гимназияи ба номи Асадулло Ғуломов",
-      nav_life: "Ҳаёт",
+      g_class: "Хонандагони гимназия дар синф",
+      hero_note: "Модели 3D аз рӯи аксҳои бино",
       nav_building: "Бино",
       b_h: "Бино дар кӯчаи Мирзо Турсунзода",
-      b_p: "Бино бо пешаш ба кӯчаи Мирзо Турсунзода нигаронида шудааст: 63 метр кошии сурх бо пиляструҳои сафед, даромадгоҳи шишагӣ зери равоқ ва се қанот ба ҳавлӣ. Камера мисли дрон гирди маҳалла парвоз мекунад. Дар рӯ ба рӯ варзишгоҳи «Спартак», дар шимол дафтари «Алиф». Барои назар кардан кадрро кашед.",
+      b_p: "63 метр кошии сурх бо пиляструҳои сафед, даромадгоҳи шишагӣ зери равоқ ва се қанот ба ҳавлӣ. Гирди бино мисли дрон парвоз кунед ё ба дарун дароед ва аз долон то зинаи асосӣ равед.",
       pin_school: "Гимназия",
       pin_stadium: "Варзишгоҳи «Спартак»",
       pin_alif: "Алиф",
@@ -302,8 +353,8 @@
       b_near: "Варзишгоҳи «Спартак», дафтари «Алиф»",
       b_route: "Масир дар Яндекс Картаҳо",
       b_note_g: "Ин аксбардории воқеии 3D-и Google аст: хонаҳо, дарахтҳо ва роҳҳо ҳамон тавре ки аз ҳаво сабт шудаанд. Аломатҳо аз рӯи харитаи OpenStreetMap гузошта шудаанд.",
-      b_note: "Хонаҳо, кӯчаҳо ва шакли бино аз харитаи OpenStreetMap гирифта шудаанд, шумораи ошёнаҳо низ. Намои ҳамсояҳо шартӣ аст, намои гимназия аз рӯи аксҳо сохта шудааст. Дар мавзӯи торик шафақ аст ва тирезаҳо равшананд.",
-      b_canvas: "Модели 3D-и гимназия. Тирчаҳо мегардонанд, плюс ва минус масофаро тағйир медиҳанд",
+      b_note: "Хонаҳо, кӯчаҳо ва шакли бино аз харитаи OpenStreetMap гирифта шудаанд. Намои ҳамсояҳо шартӣ аст. Намои гимназия ва долон аз рӯи аксҳо сохта шудаанд, нақшаи дарун шартӣ аст.",
+      b_canvas: "Модели 3D-и гимназия. Тирчаҳо мегардонанд, плюс ва минус масофаро тағйир медиҳанд. Дар долон тирчаҳои боло ва поён ба пеш ва ба ақиб мебаранд",
       b_hint: "Бо муш кашед, бо Ctrl + чархак наздик кунед",
       b_hint_touch: "Бо ангушт кашед, бо ду ангушт наздик кунед",
       v_tools: "Идоракунии 3D",
@@ -343,7 +394,6 @@
       a4: "Гимназияи № 9 ба номи Низомии Ганҷавӣ. Ҳоло он номи Асадулло Ғуломовро дорад.",
       q5: "Хабарҳоро аз куҷо пайгирӣ кардан мумкин?",
       a5: "Дар Instagram @gym.asadullo.gulomov: дар он ҷо аксу наворҳои чорабиниҳо нашр мешаванд ва сторисҳо аз рӯи солҳои таҳсил ҷамъ шудаанд.",
-      hero_badge: "Дониш. Шахсият. Оянда.",
       stories_h: "Сторисҳо аз Instagram",
       stories_hint: "Барои кушодан пахш кунед",
       city_alt: "Маркази Душанбе бо пайкараи Исмоили Сомонӣ ва парчамдор",
@@ -358,8 +408,6 @@
       about_p: "Дарсҳо, лоиҳаҳо, олимпиадаҳо ва ҷашнҳои мактабӣ як низомро ташкил медиҳанд: хонанда дониш мегирад ва истифодаи онро меомӯзад.",
       about_side: "Ғайр аз барномаи таълимӣ хонандагон интиқодӣ андешидан, офаридани навовариҳо ва ҳамкорӣ дар дастаро меомӯзанд.",
       about_alt: "Омӯзгорони гимназия дар чорабинии тантанавӣ",
-      library_alt: "Китобхонаи миллии Тоҷикистон ва фаввораҳо, Душанбе",
-      library_cap: "Китобхонаи миллии Тоҷикистон, Душанбе",
       values_eyebrow: "Арзишҳо",
       values_h: "Се такягоҳи гимназия",
       values_intro: "Таълим ва тарбия ба ин самтҳо асос ёфтааст.",
@@ -370,10 +418,8 @@
       v3: "Ояндаи боэътимод",
       v3p: "Омодагӣ ба дохилшавӣ ба донишгоҳҳои пешсафи кишвар ва ҷаҳон.",
       lead_eyebrow: "Роҳбарият",
-      lead_h: "Роҳбарият ва омӯзгорон",
-      lead_p: "Роҳбарияти гимназия омӯзгорон, хонандагон ва волидонро гирди ҳадафи ягона сарҷамъ мекунад: таҳсилоти босифат ва тарбияи шаҳрвандони Ҷумҳурии Тоҷикистон.",
-      lead_note: "Омӯзгорон бо ҳар як хонанда инфиродӣ кор мекунанд ва аз худ талабкоранд.",
-      lead_alt: "Баромад дар чорабинии гимназия",
+      lead_h: "Омӯзгорон ва роҳбарият",
+      lead_p: "Директор, муовинон ва дарсҳои гимназия. Ба паҳлӯ варақ занед.",
       insta_text: "Хабарҳо, аксҳо ва наворҳои чорабиниҳои гимназия.",
       insta_followers: "обуначӣ",
       insta_city: "Душанбе",
@@ -384,7 +430,6 @@
       open_insta: "Кушодан дар Instagram",
       gallery_h: "Галерея",
       gallery_intro: "Аксҳо аз дарсҳо, ҷашнҳо ва чорабиниҳои мактабӣ.",
-      g_fest: "Ҷашн дар ҳавлии гимназия",
       g_speech: "Баромади хонандагон дар саф",
       g_building: "Бинои гимназия",
       contact_eyebrow: "Тамос",
@@ -397,7 +442,6 @@
       footer_copy: "© 2026 Гимназияи ба номи Асадулло Ғуломов, Душанбе",
       footer_credits: "Аксҳои Душанбе: Wikimedia Commons, иҷозатномаҳои CC BY ва CC BY-SA. Муаллифон дар аксҳо зикр шудаанд.",
       dock_home: "Асосӣ",
-      dock_about: "Оид ба мо",
       dock_gallery: "Галерея",
       dock_contacts: "Тамос"
     },
@@ -422,12 +466,30 @@
       hero_title2: "Asadullo Gulomov",
       hero_text: "A state gymnasium in Dushanbe, Ismoili Somoni district. Teaching in Tajik, Russian and English.",
       cta_about: "About the school",
-      cta_insta: "Find us on Instagram",
+      nav_teachers: "Teachers",
+      cta_enter: "Step inside",
+      v_inside: "Go inside",
+      w_pad: "Moving along the corridor",
+      w_leave: "Leave",
+      w_back: "Back",
+      w_go: "Forward",
+      p1: "Odilzoda Maliknoz Abuhalim",
+      p1r: "Principal",
+      p2: "Rahimov Jamshed",
+      p2r: "First deputy principal, deputy for academic work",
+      p3: "Ghafurova Tabassum",
+      p3r: "Deputy principal for student development",
+      p4: "Russian Language Week",
+      p4r: "Teachers at an open lesson contest between classes 10 V and 10 D",
+      p5: "Class hour in 5 A",
+      p5r: "Led by class teacher Tabassum Ghafurova",
+      life_cap: "Class 6 B with awards from the contest “Tu qalbi Tojikiston — Dushanbe”",
       hero_alt: "The Asadullo Gulomov Gymnasium building",
-      nav_life: "School life",
+      g_class: "Gymnasium students in class",
+      hero_note: "3D model made from photos of the building",
       nav_building: "Building",
       b_h: "The building on Mirzo Tursunzade Street",
-      b_p: "The building faces Mirzo Tursunzade Street: 63 metres of red tile with white pilasters, a glass entrance under an arch and three wings toward the yard. The camera circles the block like a drone. Spartak stadium is across the street, the Alif office just to the north. Drag the frame to look around yourself.",
+      b_p: "63 metres of red tile with white pilasters, a glass entrance under an arch and three wings toward the yard. Circle the building like a drone, or go inside and walk down the corridor to the main staircase.",
       pin_school: "Gymnasium",
       pin_stadium: "Spartak stadium",
       pin_alif: "Alif",
@@ -438,8 +500,8 @@
       b_near: "Spartak Stadium, Alif office",
       b_route: "Route in Yandex Maps",
       b_note_g: "This is real 3D imagery from Google: buildings, trees and roads as they were captured from the air. Labels are placed from OpenStreetMap.",
-      b_note: "Buildings, streets and the shape of the school come from OpenStreetMap, storey counts too. Neighbouring facades are generic; the gymnasium facade follows photos. In the dark theme it is dusk and the windows are lit.",
-      b_canvas: "3D model of the gymnasium. Arrow keys turn it, plus and minus change the distance",
+      b_note: "Buildings, streets and the shape of the school come from OpenStreetMap. Neighbouring facades are generic. The gymnasium facade and the corridor follow photos; the layout inside is approximate.",
+      b_canvas: "3D model of the gymnasium. Arrow keys turn it, plus and minus change the distance. In the corridor, up and down walk forward and back",
       b_hint: "Drag to turn, Ctrl + wheel to zoom",
       b_hint_touch: "Drag to turn, pinch to zoom",
       v_tools: "3D controls",
@@ -479,7 +541,6 @@
       a4: "Gymnasium No. 9 named after Nizami Ganjavi. It now bears the name of Asadullo Gulomov.",
       q5: "Where can I follow the news?",
       a5: "On Instagram at @gym.asadullo.gulomov, which posts photos and videos from events and keeps stories grouped by school year.",
-      hero_badge: "Knowledge. Character. Future.",
       stories_h: "Instagram stories",
       stories_hint: "Tap to open",
       city_alt: "Central Dushanbe with the Ismoil Somoni monument and the flagpole",
@@ -494,8 +555,6 @@
       about_p: "Lessons, projects, olympiads and school celebrations form one system: students gain knowledge and learn to use it.",
       about_side: "Beyond the curriculum, students learn to think critically, build new things, and work as a team.",
       about_alt: "Gymnasium teachers at a formal ceremony",
-      library_alt: "The National Library of Tajikistan and fountains, Dushanbe",
-      library_cap: "National Library of Tajikistan, Dushanbe",
       values_eyebrow: "Values",
       values_h: "Three pillars of the gymnasium",
       values_intro: "Teaching and upbringing rest on these directions.",
@@ -506,10 +565,8 @@
       v3: "A confident future",
       v3p: "Preparation for admission to leading universities in Tajikistan and abroad.",
       lead_eyebrow: "Leadership",
-      lead_h: "Leadership and teachers",
-      lead_p: "The gymnasium's leadership brings teachers, students and parents together around one goal: quality education and the upbringing of citizens of the Republic of Tajikistan.",
-      lead_note: "Teachers work with each student individually and hold themselves to high standards.",
-      lead_alt: "A speech at a gymnasium event",
+      lead_h: "Teachers and leadership",
+      lead_p: "The principal, deputies and lessons at the gymnasium. Swipe sideways.",
       insta_text: "News, photos and videos from the gymnasium's events.",
       insta_followers: "followers",
       insta_city: "Dushanbe",
@@ -520,7 +577,6 @@
       open_insta: "Open in Instagram",
       gallery_h: "Gallery",
       gallery_intro: "Photos from lessons, celebrations and school events.",
-      g_fest: "A celebration in the gymnasium courtyard",
       g_speech: "Students speaking at a school assembly",
       g_building: "The gymnasium building",
       contact_eyebrow: "Contact",
@@ -533,7 +589,6 @@
       footer_copy: "© 2026 Asadullo Gulomov Gymnasium, Dushanbe",
       footer_credits: "Photos of Dushanbe: Wikimedia Commons, CC BY and CC BY-SA licences. Authors are credited on each photo.",
       dock_home: "Home",
-      dock_about: "About",
       dock_gallery: "Gallery",
       dock_contacts: "Contact"
     }
@@ -675,9 +730,7 @@
   // --- Header, active links ----------------------------------------------------
   const header = document.querySelector(".site-header");
   const navLinks = [...document.querySelectorAll('.main-nav a[href^="#"], .dock a[href^="#"]')];
-  const sections = [...new Set(navLinks.map(a => a.getAttribute("href")))]
-    .map(h => document.querySelector(h))
-    .filter(Boolean);
+  const sections = [...document.querySelectorAll("main > section[id]")];
 
   function onScroll() {
     header.classList.toggle("is-scrolled", window.scrollY > 8);
@@ -765,6 +818,24 @@
   lightbox.addEventListener("click", e => {
     if (e.target === lightbox) lightbox.close();
   });
+
+  // --- Teachers strip ----------------------------------------------------------------
+  const people = document.getElementById("peopleScroll");
+  const slides = [...document.querySelectorAll("[data-slide]")];
+  const calmScroll = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function slideState() {
+    const end = people.scrollWidth - people.clientWidth;
+    slides[0].disabled = people.scrollLeft < 8;
+    slides[1].disabled = people.scrollLeft > end - 8;
+  }
+  slides.forEach(b =>
+    b.addEventListener("click", () =>
+      people.scrollBy({ left: Number(b.dataset.slide) * people.clientWidth * 0.6, behavior: calmScroll ? "auto" : "smooth" })
+    )
+  );
+  people.addEventListener("scroll", slideState, { passive: true });
+  window.addEventListener("resize", slideState);
+  slideState();
 
   // --- 3D star coin ------------------------------------------------------------------
   const coinStage = document.getElementById("coinStage");
