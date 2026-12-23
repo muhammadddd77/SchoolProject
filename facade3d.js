@@ -17,7 +17,12 @@ const here = path => new URL(path, document.baseURI).href;
 
 // scale: brightest value of the sheet, printed by "build.sh post school"; gain: the sheet against the live sun
 /** Fetches the light of one time of day early, while the town is still being built. */
-export const fetchLight = kind => fetch(here(SHEET[kind].url)).then(r => r.blob()).catch(() => {});
+const early = {};
+export function fetchLight(kind) {
+  early[kind] ??= fetch(here(SHEET[kind].url)).then(r => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status} ${r.url}`))));
+  early[kind].catch(() => delete early[kind]);
+  return early[kind];
+}
 const SHEET = {
   day: { url: "models/school-day.webp", scale: 1.5505, gain: 0.45 },
   dusk: { url: "models/school-dusk.webp", scale: 1.4675, gain: 1.1 }
@@ -428,7 +433,9 @@ export function buildFacade(gltf, { renderer, small, changed }) {
   const sheets = {};
   const loader = new THREE.TextureLoader();
   function sheet(kind) {
-    sheets[kind] ??= loader.loadAsync(here(SHEET[kind].url)).then(t => {
+    sheets[kind] ??= fetchLight(kind).then(async blob => {
+      const url = URL.createObjectURL(blob);
+      const t = await loader.loadAsync(url).finally(() => URL.revokeObjectURL(url));
       t.flipY = false;
       t.colorSpace = THREE.SRGBColorSpace;
       t.channel = 1;
