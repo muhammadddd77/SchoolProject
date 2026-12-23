@@ -16,6 +16,8 @@ const DRACO = new URL("vendor/three/draco/", document.baseURI).href;
 const here = path => new URL(path, document.baseURI).href;
 
 // scale: brightest value of the sheet, printed by "build.sh post school"; gain: the sheet against the live sun
+/** Fetches the light of one time of day early, while the town is still being built. */
+export const fetchLight = kind => fetch(here(SHEET[kind].url)).then(r => r.blob()).catch(() => {});
 const SHEET = {
   day: { url: "models/school-day.webp", scale: 1.5505, gain: 0.45 },
   dusk: { url: "models/school-dusk.webp", scale: 1.4675, gain: 1.1 }
@@ -384,7 +386,7 @@ export function buildFacade(gltf, { renderer, small, changed }) {
         .replace("#include <normal_fragment_maps>", "vec3 wave = normalize( vOut ) + vec3( win.bend.x * vOut.z, win.bend.y, - win.bend.x * vOut.x );\n  normal = normalize( mix( normal, ( viewMatrix * vec4( wave, 0.0 ) ).xyz, win.glass ) );")
         .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += win.glow;")
         .replace("#include <lights_fragment_maps>", BAKED + `
-  if ( uStreetOn > 0.0 ) radiance = mix( radiance, street( normalize( wave ) ), win.glass );
+  if ( uStreetOn > 0.0 ) radiance = mix( radiance, street( normalize( wave ) ), win.glass * uStreetOn );
   #ifdef HALL
     if ( vSize.y > 5.0 ) radiance *= mix( vec3( 0.75, 1.35, 1.75 ), vec3( 0.7, 0.8, 1.0 ), uNight );
   #endif`);
@@ -457,12 +459,21 @@ export function buildFacade(gltf, { renderer, small, changed }) {
   // --- what the windows reflect: the real street in front of the school -----------
   let cube = null;
   let eye = null;
+  function mirror() {
+    if (cube) return;
+    cube = new THREE.WebGLCubeRenderTarget(small ? 384 : 768, { type: THREE.HalfFloatType });
+    eye = new THREE.CubeCamera(1, 3000, cube);
+    eye.position.copy(streetAt.value);
+  }
+  /** Orders the programs the reflection needs. Drawing it before they are ready would stop the page for seconds. */
+  function rehearse(scene) {
+    mirror();
+    renderer.setRenderTarget(cube);
+    renderer.compile(scene, eye.children[0]);
+    renderer.setRenderTarget(null);
+  }
   function reflect(scene, hide = []) {
-    if (!cube) {
-      cube = new THREE.WebGLCubeRenderTarget(small ? 384 : 768, { type: THREE.HalfFloatType });
-      eye = new THREE.CubeCamera(1, 3000, cube);
-      eye.position.copy(streetAt.value);
-    }
+    mirror();
     const seen = hide.map(o => o.visible);
     hide.forEach(o => (o.visible = false));
     glass.forEach(o => (o.visible = false));
@@ -472,8 +483,15 @@ export function buildFacade(gltf, { renderer, small, changed }) {
     glass.forEach(o => (o.visible = true));
     hide.forEach((o, i) => (o.visible = seen[i]));
     street.value = cube.texture;
-    streetOn.value = 1;
+    if (streetOn.value) return;
+    const start = performance.now(); // the first time the street comes up in the glass softly
+    const rise = () => {
+      streetOn.value = Math.min(1, (performance.now() - start) / 900);
+      if (streetOn.value < 1) requestAnimationFrame(rise);
+    };
+    rise();
+    streetOn.value ||= 0.001;
   }
 
-  return { group, setTime, reflect, ready: kind => sheet(kind) };
+  return { group, setTime, rehearse, reflect, ready: kind => sheet(kind) };
 }

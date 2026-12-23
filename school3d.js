@@ -13,7 +13,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { loadFacade, buildFacade } from "./facade3d.js";
+import { loadFacade, buildFacade, fetchLight } from "./facade3d.js";
 import { buildYard } from "./yard3d.js";
 import { buildCity } from "./city3d.js";
 import { loadCars, buildCars } from "./cars3d.js";
@@ -72,6 +72,7 @@ const TIME = {
 export async function openSchool({ canvas, stage, veil, kind, small, calm, onPlace, onStage, onSlow }) {
   const json = (path, spare) =>
     fetch(here(path)).then(r => (r.ok ? r.json() : spare)).catch(() => spare);
+  fetchLight(kind);
   const [gltf, vehicles, data, parts] = await Promise.all([
     loadFacade(),
     loadCars().catch(() => null),
@@ -114,6 +115,8 @@ export async function openSchool({ canvas, stage, veil, kind, small, calm, onPla
   scene.add(city.group);
   await wait(0);
   const facade = buildFacade(gltf, { renderer, small, changed: refresh });
+  // the school is drawn first and the leaves last: what they hide from each other is not worked out
+  facade.group.renderOrder = -2;
   scene.add(facade.group);
   const yard = parts && buildYard({ parts, plants, small });
   if (yard) scene.add(yard.group);
@@ -143,7 +146,32 @@ export async function openSchool({ canvas, stage, veil, kind, small, calm, onPla
     refresh();
     if (inside) dressInside();
     await facade.setTime(mode);
-    if (mode === time) facade.reflect(scene, cars ? [cars.group] : []);
+    if (mode === time) reflect();
+  }
+  // the windows mirror the street only when the programs for it are ready
+  let mirrors = false;
+  const reflect = () => mirrors && facade.reflect(scene, cars ? [cars.group] : []);
+  const prepared = () => new Promise(done => {
+    const look = () => (renderer.info.programs.every(p => p.isReady()) ? done() : setTimeout(look, 40));
+    look();
+  });
+  async function openGlass() {
+    facade.rehearse(scene);
+    await prepared();
+    mirrors = true;
+    reflect();
+  }
+  /** Sends the pictures to the graphics card one by one, so that no frame has to carry them all. */
+  async function upload() {
+    const pictures = new Set();
+    scene.traverse(o => [o.material].flat().forEach(m => m && Object.values(m).forEach(v => v?.isTexture && v.image && !v.isRenderTargetTexture && pictures.add(v))));
+    let start = performance.now();
+    for (const picture of pictures) {
+      renderer.initTexture(picture);
+      if (performance.now() - start < 12) continue;
+      await wait(0);
+      start = performance.now();
+    }
   }
   function setTime(next) {
     if (next === time) return Promise.resolve();
@@ -507,6 +535,7 @@ export async function openSchool({ canvas, stage, veil, kind, small, calm, onPla
   let before = 0;
   let count = 0;
   let settled = false;
+  let warm = false; // the pace is judged after the preparations, they say nothing about the device
   let outside = 0; // the level to go back to on leaving the building
   let bad = 0;
   let last = performance.now();
@@ -542,7 +571,7 @@ export async function openSchool({ canvas, stage, veil, kind, small, calm, onPla
     avg += (ms - avg) * 0.04;
     bad = level === 3 && avg > 58 ? bad + 1 : 0;
     if (bad > 90 && !touring) return onSlow?.();
-    if (settled || count < 110) return;
+    if (settled || !warm || count < 110) return;
     if (before && avg > before * 0.9 && avg < 45) {
       setLevel(level - 1);
       settled = true;
@@ -589,12 +618,19 @@ export async function openSchool({ canvas, stage, veil, kind, small, calm, onPla
   resize();
   pose(0, 0, 0);
   // the programs are prepared before the first frame is shown, so the change from the render is smooth
-  await renderer.compileAsync(scene, camera).catch(() => {});
+  renderer.compile(scene, camera);
+  await upload();
+  await prepared();
   renderer.render(scene, camera);
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(list => (shown = list.at(-1).isIntersecting)).observe(stage);
   clock.getDelta();
   renderer.setAnimationLoop(tick);
+  const glass = wait(300).then(openGlass).catch(e => console.warn("The windows do not mirror the street.", e)).then(() => {
+    warm = true;
+    avg = 16;
+    before = count = 0;
+  });
   // the light of the other time of day, so that the switch is instant
   setTimeout(() => facade.ready(time === "day" ? "dusk" : "day").catch(() => {}), 5000);
 
@@ -610,6 +646,6 @@ export async function openSchool({ canvas, stage, veil, kind, small, calm, onPla
       renderer.setAnimationLoop(null);
       renderer.dispose();
     },
-    debug: { THREE, renderer, scene, camera, look, sun, sky, city, cars, facade, yard, plants, town, TIME, SHOT, hero, pose, frame, tick, setLevel, goView, applyTime, rooms: () => rooms, loadRooms, stats: () => ({ avg, level, inside, mode, count }), setMode: m => (mode = m) }
+    debug: { glass, THREE, renderer, scene, camera, look, sun, sky, city, cars, facade, yard, plants, town, TIME, SHOT, hero, pose, frame, tick, setLevel, goView, applyTime, rooms: () => rooms, loadRooms, stats: () => ({ avg, level, inside, mode, count }), setMode: m => (mode = m) }
   };
 }

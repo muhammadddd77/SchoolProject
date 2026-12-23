@@ -276,6 +276,7 @@ function limb(a, b, r0, r1, sag = 0, sides = 5, steps = 3) {
 function broadTree(details) {
   const top = V(range(-0.3, 0.3), 3.1, range(-0.3, 0.3));
   const wood = [limb(V(0, -0.2, 0), top, 0.27, 0.19, 0, 7, 4)];
+  const plainWood = [limb(V(0, -0.2, 0), top, 0.27, 0.19, 0, 5, 1)]; // from afar the leaves hide the twigs
   const clumps = [];
   const arms = 6;
   for (let i = 0; i < arms; i++) {
@@ -285,6 +286,7 @@ function broadTree(details) {
     const end = V(Math.cos(a) * out, up, Math.sin(a) * out);
     const from = top.clone().lerp(V(0, 2.2, 0), rand() * 0.5);
     wood.push(limb(from, end, 0.12, 0.05, 0.5));
+    plainWood.push(limb(from, end, 0.12, 0.05, 0.5, 3, 2));
     clumps.push([end, range(1.15, 1.5)]);
     for (let k = 0; k < 2; k++) {
       const b = a + range(-0.75, 0.75);
@@ -320,7 +322,7 @@ function broadTree(details) {
     });
     return mergeGeometries(cards);
   });
-  return { wood: mergeGeometries(wood), crowns };
+  return { wood: mergeGeometries(wood), plainWood: mergeGeometries(plainWood), crowns };
 }
 
 /** A blue-green spruce about 8 m high. */
@@ -471,9 +473,18 @@ export function buildPlants({ small }) {
     return mesh;
   }
 
+  /** Distant trees in slices around the school: a slice behind the camera is not drawn at all. */
+  function sectors(list, level) {
+    if (!level) return list.length ? [list] : [];
+    const parts = Array.from({ length: 10 }, () => []);
+    list.forEach(s => parts[Math.min(9, Math.floor(((Math.atan2(s[1] - 5, s[0] - 10) + Math.PI) / 6.2832) * 10))].push(s));
+    return parts.filter(p => p.length);
+  }
+
   /** Street trees; spots: [x, z, scale]. Near ones have more leaves. */
   function forest(spots, { near = small ? 60 : 105, mid = small ? 170 : 290 } = {}) {
     const group = new THREE.Group();
+    group.renderOrder = 3; // after the houses, which hide most of the trees
     const kinds = [
       { ...broadTree(small ? [15, 5, 2] : [19, 7, 3]), m: M.broad, d: depth.broad },
       { ...broadTree(small ? [15, 5, 2] : [19, 7, 3]), m: M.broad, d: depth.broad },
@@ -488,11 +499,10 @@ export function buildPlants({ small }) {
     });
     const colour = (c, a, b) => c.setHSL(0.2 + a * 0.075, 0.16 + b * 0.18, 0.62 + 0.3 * ((a * 3) % 1));
     kinds.forEach((k, i) =>
-      lists[i].forEach((list, level) => {
-        if (!list.length) return;
+      lists[i].forEach((all, level) => sectors(all, level).forEach(list => {
         group.add(plant(k.crowns[level], k.m, list, { shade: k.d, cast: level < 2, colour: i < 2 ? colour : undefined }));
-        if (level < 2) group.add(plant(k.wood, M.bark, list, { cast: level < 1 }));
-      })
+        if (level < 2) group.add(plant((level && k.plainWood) || k.wood, M.bark, list, { cast: level < 1 }));
+      }))
     );
     return group;
   }

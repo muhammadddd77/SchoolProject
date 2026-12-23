@@ -24,6 +24,7 @@
       const kind = location.search.includes("day") ? "day" : "dusk";
       const api = await openSchool({ canvas: $("c"), stage: $("box"), veil: $("veil"), kind, small: false, calm: true });
       const s = api.debug;
+      await s.glass;
       s.renderer.setAnimationLoop(null);
       s.setLevel(0);
       // every point is drawn, whatever the speed
