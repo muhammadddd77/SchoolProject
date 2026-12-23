@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- a bare box with the live model; tools/renders.mjs takes its pictures here -->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <title>Кадр модели</title>
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
+    <style>
+      html, body { margin: 0; height: 100%; }
+      #box { position: fixed; inset: 0; }
+      canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="box"><canvas id="c"></canvas></div>
+    <i id="veil"></i>
+    <script type="module">
+      import { openSchool } from "../school3d.js";
+      import { setGlowView } from "../lights3d.js";
+      const $ = id => document.getElementById(id);
+      const kind = location.search.includes("day") ? "day" : "dusk";
+      const api = await openSchool({ canvas: $("c"), stage: $("box"), veil: $("veil"), kind, small: false, calm: true });
+      const s = api.debug;
+      s.renderer.setAnimationLoop(null);
+      s.setLevel(0);
+      // every point is drawn, whatever the speed
+      const sharp = devicePixelRatio;
+      s.renderer.setPixelRatio(sharp);
+      s.renderer.setSize(innerWidth, innerHeight, false);
+      setGlowView(innerWidth * sharp, innerHeight * sharp);
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const draw = () => {
+        for (let i = 0; i < 4; i++) {
+          s.renderer.shadowMap.needsUpdate = !i;
+          s.cars?.step(0, s.camera);
+          s.renderer.render(s.scene, s.camera);
+        }
+      };
+      window.first = () => {
+        s.pose(0);
+        draw();
+      };
+      let rooms = null;
+      window.place = async (place, eye) => {
+        if (!eye) {
+          s.goView(place, 0);
+          return draw();
+        }
+        if (!rooms) {
+          await s.loadRooms();
+          rooms = s.rooms();
+          rooms.setTime(kind);
+        }
+        rooms.quality(0);
+        rooms.resize(innerWidth, innerHeight, sharp);
+        rooms.at(...eye);
+        await wait(300);
+        rooms.step(9); // long enough for the eye to get used to the light
+        for (let i = 0; i < 3; i++) rooms.render();
+      };
+      /** The school from the street, upright: w metres of the wall around the point (cx, cy), seen `yaw` degrees from the side. */
+      window.stand = ({ far, y, w, cy, cx = 0, yaw = 0 }) => {
+        const [lens, wall, axis, turn] = [s.camera, 8, 4.725, (yaw * Math.PI) / 180];
+        const u = 1 / far; // the picture plane lies one metre before the lens
+        const h = (w * innerHeight) / innerWidth;
+        lens.position.set(wall + Math.cos(turn) * far, y, axis + Math.sin(turn) * far);
+        lens.rotation.set(0, Math.PI / 2 - turn, 0, "YXZ");
+        lens.projectionMatrix.makePerspective((cx - w / 2) * u, (cx + w / 2) * u, (cy - y + h / 2) * u, (cy - y - h / 2) * u, 1, 7000, s.renderer.coordinateSystem);
+        lens.projectionMatrixInverse.copy(lens.projectionMatrix).invert();
+      };
+      /** The light of one hour: where the sun stands, its colour and strength, the sky, the share of the baked light.
+          `lampsOnly` leaves nothing but the lamps, on black. */
+      const looks = structuredClone(s.sky.looks);
+      const black = Object.fromEntries(Object.entries(looks.dusk).map(([k, v]) => [k, Array.isArray(v) ? [0, 0, 0] : v]));
+      window.hour = async ({ night = false, lampsOnly = false, sun, colour, strength, exposure, sheet = 1, sky, fog }) => {
+        const mode = night ? "dusk" : "day";
+        const t = s.TIME[mode];
+        if (sun) sun.forEach((v, i) => (t.sunPos[i] = v * 330));
+        if (colour) t.sun = colour;
+        if (strength !== undefined) t.sunI = strength;
+        if (exposure) t.exposure = exposure;
+        if (fog) t.fog = fog;
+        Object.assign(s.sky.looks[mode], looks[mode], sky, lampsOnly && black);
+        s.sky.dome.visible = !lampsOnly;
+        s.sky.forget();
+        await (mode === window.mode ? s.applyTime() : api.setTime(mode));
+        window.mode = mode;
+        s.cars.group.visible = false;
+        s.facade.group.traverse(o => o.material?.lightMap && !o.material.seen && ((o.material.lightMapIntensity *= sheet), (o.material.seen = true)));
+        s.facade.group.traverse(o => o.material && delete o.material.seen);
+        draw();
+      };
+      window.mode = kind;
+      window.api = api;
+      document.documentElement.classList.add("ok");
+    </script>
+  </body>
+</html>

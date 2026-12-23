@@ -2,718 +2,398 @@
 <html lang="ru" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#071226" />
-    <!-- Google Maps Platform key for the real 3D view (Map Tiles API). Empty = OpenStreetMap model. -->
-    <meta name="google-maps-key" content="" />
-    <title>Гимназия имени Асадулло Гуломова — Душанбе</title>
-    <meta
-      name="description"
-      content="Государственная гимназия имени Асадулло Гуломова в Душанбе. Обучение на таджикском, русском и английском языках."
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Гимназия имени Асадулло Гуломова, Душанбе</title>
+    <meta name="description" content="Гимназия имени Асадулло Гуломова в Душанбе, улица Мирзо Турсунзаде, 76. Здание можно обойти и осмотреть изнутри в 3D. Руководство, события, чемпионы, адрес." />
+    <meta name="theme-color" content="#0a1426" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Гимназия имени Асадулло Гуломова" />
-    <meta property="og:description" content="Государственная гимназия в Душанбе, район Исмоили Сомони." />
-    <meta property="og:image" content="https://muhammadddd77.github.io/SchoolProject/images/hero_day_wide.jpg" />
-    <link rel="icon" type="image/jpeg" href="images/surattt.jpg" />
-
-    <!-- Apply the saved theme before first paint so the page never flashes. -->
+    <meta property="og:description" content="Школа, в которую можно войти прямо сейчас" />
+    <meta property="og:image" content="https://muhammadddd77.github.io/SchoolProject/images/share.jpg" />
+    <meta property="og:url" content="https://muhammadddd77.github.io/SchoolProject/" />
+    <link rel="icon" type="image/png" href="images/seal-64.png" />
+    <link rel="apple-touch-icon" href="images/seal-180.png" />
     <script>
+      // before anything is drawn: language, time of day and the picture of the first screen
       (function () {
-        document.documentElement.classList.add("js");
-        try {
-          var t = localStorage.getItem("gymnasium-theme");
-          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
-        } catch (e) {}
+        var root = document.documentElement;
+        var saved = function (key) {
+          try {
+            return localStorage.getItem(key);
+          } catch (e) {
+            return null;
+          }
+        };
+        var lang = new URLSearchParams(location.search).get("lang") || saved("gymnasium-language");
+        root.dataset.lang = lang === "tj" || lang === "en" ? lang : "ru";
+        root.lang = root.dataset.lang === "tj" ? "tg" : root.dataset.lang;
+        root.dataset.theme = saved("gymnasium-theme") === "light" ? "light" : "dark";
+        root.classList.add("js");
+        window.heroFile = function () {
+          var shape = innerWidth / innerHeight < 0.85 ? "tall" : "wide";
+          return "images/hero/" + (root.dataset.theme === "light" ? "day" : "dusk") + "-" + shape + ".webp";
+        };
+        var link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.href = window.heroFile();
+        link.fetchPriority = "high";
+        document.head.appendChild(link);
+        // the letters that only Tajik has
+        if (root.dataset.lang === "tj") ["fira", "golos"].forEach(function (name) {
+          var font = document.createElement("link");
+          font.rel = "preload";
+          font.as = "font";
+          font.type = "font/woff2";
+          font.crossOrigin = "";
+          font.href = "fonts/" + name + "-taj.woff2";
+          document.head.appendChild(font);
+        });
       })();
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://upload.wikimedia.org" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&display=swap"
-    />
+    <link rel="preload" as="font" type="font/woff2" href="fonts/fira-cyr.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="fonts/golos-cyr.woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
-    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-    <script src="script.js" defer></script>
     <script type="importmap">
-      {
-        "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-          "3d-tiles-renderer": "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.js",
-          "3d-tiles-renderer/plugins": "https://cdn.jsdelivr.net/npm/3d-tiles-renderer@0.5.5/build/index.plugins.js"
-        }
-      }
+      { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
     </script>
-    <script type="module" src="school3d.js"></script>
+    <script type="module" src="script.js"></script>
+    <noscript><style>[data-still], canvas, .bar-tools, .enter, .dock { display: none !important }</style></noscript>
   </head>
-
   <body>
-    <a class="skip-link" href="#main" data-i18n="skip">Перейти к содержанию</a>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.8 14.6A8.2 8.2 0 0 1 9.4 4.2a8.2 8.2 0 1 0 10.4 10.4Z" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" /></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5v-15M5.5 11 12 4.5l6.5 6.5" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v15M5.5 13l6.5 6.5 6.5-6.5" /></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5" /></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M19.5 12h-15M11 5.5 4.5 12l6.5 6.5" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 5.5h10.5V16M18.5 5.5 5.5 18.5" /></symbol>
+      <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 4v11M6.5 10l5.5 5.5 5.5-5.5M4.5 20h15" /></symbol>
+      <symbol id="i-school" viewBox="0 0 24 24"><path d="M3.5 20V9.5L12 4l8.5 5.5V20M3.5 20h17M9.5 20v-6a2.5 2.5 0 0 1 5 0v6" /></symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" /><path d="M2.8 19.5c.3-3.6 2.8-5.8 6.2-5.8s5.9 2.2 6.2 5.8M15.4 4.9a3.4 3.4 0 0 1 0 6.2M17.6 14.2c2.1.8 3.4 2.6 3.6 5.3" /></symbol>
+      <symbol id="i-date" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c4.6-5 6.9-8.7 6.9-11.4a6.9 6.9 0 0 0-13.8 0C5.1 12.3 7.4 16 12 21Z" /><circle cx="12" cy="9.6" r="2.4" /></symbol>
+    </svg>
 
-    <!-- ================= HEADER ================= -->
-    <header class="site-header" id="top">
-      <div class="wrap header-row">
-        <a class="brand" href="#top">
-          <img class="brand-seal" src="images/surattt.jpg" alt="" width="46" height="46" />
-          <span class="brand-name">
-            <span data-i18n="brand1">Гимназия имени</span>
-            <strong data-i18n="brand2">Асадулло Гуломова</strong>
-          </span>
-        </a>
+    <a class="skip" href="#about" data-t="skip">Перейти к содержанию</a>
+    <div class="veil" data-veil aria-hidden="true">
+      <img src="images/seal-240.webp" width="132" height="132" alt="" />
+      <p data-t="loading">Открываем двери</p>
+    </div>
 
-        <nav class="main-nav" id="mainNav" aria-label="Меню">
-          <a href="#about" data-i18n="nav_about">О гимназии</a>
-          <a href="#building" data-i18n="nav_building">Здание</a>
-          <a href="#leadership" data-i18n="nav_teachers">Учителя</a>
-          <a href="#instagram" data-i18n="nav_events">События</a>
-          <a href="#gallery" data-i18n="nav_gallery">Галерея</a>
-          <a href="#contacts" data-i18n="nav_contacts">Контакты</a>
-        </nav>
-
-        <div class="header-tools">
-          <a
-            class="insta-pill"
-            href="https://www.instagram.com/gym.asadullo.gulomov/"
-            target="_blank"
-            rel="noopener"
-          >
-            <i data-lucide="instagram"></i>
-            <span>Instagram</span>
-          </a>
-          <div class="lang" role="group" aria-label="Язык / Забон / Language">
-            <button type="button" data-lang="ru" aria-pressed="true">RU</button>
-            <button type="button" data-lang="tj" aria-pressed="false">TJ</button>
-            <button type="button" data-lang="en" aria-pressed="false">EN</button>
-          </div>
-          <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Сменить тему" data-i18n-aria="theme">
-            <i data-lucide="sun" class="icon-sun"></i>
-            <i data-lucide="moon" class="icon-moon"></i>
-          </button>
-          <button
-            class="icon-btn menu-btn"
-            id="menuBtn"
-            type="button"
-            aria-controls="mainNav"
-            aria-expanded="false"
-            aria-label="Меню"
-            data-i18n-aria="menu"
-          >
-            <i data-lucide="menu"></i>
-          </button>
+    <header class="bar" data-bar>
+      <a class="bar-name" href="#top">
+        <img src="images/seal-120.webp" width="44" height="44" alt="" />
+        <span data-t="name">Гимназия имени Асадулло Гуломова</span>
+      </a>
+      <nav class="bar-nav" aria-label="Разделы" data-t-label="sections">
+        <a href="#about" data-t="nav_about">О гимназии</a>
+        <a href="#people" data-t="nav_people">Руководство</a>
+        <a href="#events" data-t="nav_events">События</a>
+        <a href="#gallery" data-t="nav_gallery">Фото</a>
+        <a href="#contacts" data-t="nav_contacts">Контакты</a>
+      </nav>
+      <div class="bar-tools">
+        <div class="langs" role="group" aria-label="Язык" data-t-label="language">
+          <button type="button" data-lang-pick="ru" aria-pressed="true" lang="ru" aria-label="Русский">RU</button>
+          <button type="button" data-lang-pick="tj" aria-pressed="false" lang="tg" aria-label="Тоҷикӣ">TJ</button>
+          <button type="button" data-lang-pick="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
         </div>
+        <button type="button" class="round" data-time aria-label="Показать школу днём">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+        </button>
+        <button type="button" class="bar-enter" data-enter="hall">
+          <svg class="door" viewBox="0 0 28 30" aria-hidden="true">
+            <path class="door-frame" d="M3 29V12.5a11 11 0 0 1 22 0V29" />
+            <path class="door-leaf door-left" d="M6 29V12.7a8 8 0 0 1 7.4-7.97V29Z" />
+            <path class="door-leaf door-right" d="M22 29V12.7a8 8 0 0 0-7.4-7.97V29Z" />
+          </svg>
+          <span data-t="d_enter">Войти</span>
+        </button>
       </div>
     </header>
 
-    <main id="main">
-      <!-- ================= HERO ================= -->
-      <section class="hero">
-        <div class="hero-shot" role="img" aria-label="Здание гимназии имени Асадулло Гуломова" data-i18n-aria="hero_alt"></div>
-        <div class="wrap hero-copy">
-          <p class="notice">
-            <span class="notice-dot" aria-hidden="true"></span>
-            <span data-i18n="admission">Приём документов на 2026/2027 учебный год открыт</span>
-          </p>
-          <h1 class="hero-title">
-            <span data-i18n="hero_title1">Гимназия имени</span>
-            <span class="hero-name" data-i18n="hero_title2">Асадулло Гуломова</span>
-          </h1>
-          <p class="hero-text" data-i18n="hero_text">
-            Государственная гимназия в Душанбе, район Исмоили Сомони. Обучение на таджикском,
-            русском и английском языках.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#building" data-enter>
-              <i data-lucide="door-open"></i>
-              <span data-i18n="cta_enter">Зайти в гимназию</span>
-            </a>
-            <a class="btn btn-ghost" href="#about" data-i18n="cta_about">О гимназии</a>
+    <main>
+      <section class="hero" id="top" aria-labelledby="title">
+        <div class="stage" data-stage>
+          <!-- the school: no text and no buttons on it, neither here nor in the walk -->
+          <div class="picture" data-picture>
+            <img class="still" data-still alt="Здание гимназии на улице Мирзо Турсунзаде" data-t-alt="hero_alt" fetchpriority="high" />
+            <canvas data-canvas aria-label="3D-модель гимназии" data-t-label="canvas"></canvas>
+            <noscript><img class="still" src="images/hero/dusk-wide.webp" alt="Здание гимназии на улице Мирзо Турсунзаде" /></noscript>
           </div>
-          <p class="hero-note" data-i18n="hero_note">3D-модель по фотографиям здания</p>
+          <div class="base" data-base>
+            <h1 class="name" id="title"><span class="name-a" data-t="name_a">Гимназия</span> <span class="name-b" data-t="rest">имени Асадулло Гуломова</span></h1>
+            <div class="lead">
+              <p class="phrase" data-t="phrase">Школа, в которую можно войти прямо сейчас</p>
+              <button type="button" class="enter" data-enter="hall">
+                <svg class="door" viewBox="0 0 28 30" aria-hidden="true">
+                  <path class="door-frame" d="M3 29V12.5a11 11 0 0 1 22 0V29" />
+                  <path class="door-leaf door-left" d="M6 29V12.7a8 8 0 0 1 7.4-7.97V29Z" />
+                  <path class="door-leaf door-right" d="M22 29V12.7a8 8 0 0 0-7.4-7.97V29Z" />
+                </svg>
+                <span data-t="enter">Войти в гимназию</span>
+              </button>
+            </div>
+          </div>
+          <div class="tour" data-tour hidden>
+            <div class="tour-places" role="group" aria-label="Куда пройти" data-t-label="where">
+              <button type="button" data-go="hall" data-t="p_hall">Холл</button>
+              <button type="button" data-go="upper" data-t="p_upper">2 этаж</button>
+              <button type="button" data-go="wing" data-t="p_wing">Коридор</button>
+              <button type="button" data-go="yard" data-t="p_yard">Двор</button>
+              <button type="button" data-go="top" data-t="p_top">Сверху</button>
+            </div>
+            <p class="tour-hint" data-hint></p>
+            <div class="tour-pad" role="group" aria-label="Движение" data-t-label="moving">
+              <button type="button" class="round" data-step="1" aria-label="Вперёд" data-t-label="forward"><svg class="icon" aria-hidden="true"><use href="#i-up" /></svg></button>
+              <button type="button" class="round" data-step="-1" aria-label="Назад" data-t-label="back"><svg class="icon" aria-hidden="true"><use href="#i-down" /></svg></button>
+            </div>
+            <button type="button" class="round" data-time aria-label="Показать школу днём">
+              <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+              <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            </button>
+            <button type="button" class="tour-leave" data-leave>
+              <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+              <span data-t="leave">Выйти</span>
+            </button>
+            <p class="hidden" role="status" data-said></p>
+          </div>
+          <small class="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>
         </div>
       </section>
+      <script>
+        // the doors open as soon as the picture behind them is there
+        (function () {
+          var root = document.documentElement;
+          var img = document.querySelector("[data-still]");
+          var open = function () {
+            root.classList.add("is-open");
+          };
+          img.src = window.heroFile();
+          img.classList.toggle("is-tall", /tall/.test(img.src));
+          img.decode ? img.decode().then(open, open) : (img.onload = open);
+          setTimeout(open, 1600);
+        })();
+      </script>
 
-      <!-- ================= STORIES ================= -->
-      <section class="stories" aria-labelledby="storiesTitle">
-        <div class="wrap">
-          <div class="stories-head">
-            <h2 id="storiesTitle" data-i18n="stories_h">Сторис из Instagram</h2>
-            <span data-i18n="stories_hint">Нажмите, чтобы открыть</span>
-          </div>
-          <ul class="stories-row" id="storiesRow"></ul>
-        </div>
-      </section>
-
-      <!-- ================= 3D BUILDING ================= -->
-      <section class="building" id="building" aria-labelledby="buildingTitle">
-        <div class="wrap building-grid">
-          <div class="building-copy reveal">
-            <h2 class="section-title" id="buildingTitle" data-i18n="b_h">Здание на улице Мирзо Турсунзаде</h2>
-            <p class="building-lead" data-i18n="b_p">63 метра красной плитки с белыми пилястрами, стеклянный вход под аркой и три крыла во двор. Облетите здание, как на дроне, или зайдите внутрь: большой холл, парадная лестница и коридор на втором этаже.</p>
-            <dl class="building-facts">
-              <div>
-                <dt data-i18n="contact_addr">Адрес</dt>
-                <dd data-i18n="b_addr">Душанбе, ул. Мирзо Турсунзаде, 76</dd>
-              </div>
-              <div>
-                <dt data-i18n="b_near_t">Рядом</dt>
-                <dd data-i18n="b_near">Стадион «Спартак», офис «Алиф»</dd>
-              </div>
-            </dl>
-            <a class="btn btn-primary" href="https://yandex.tj/maps/org/gimnaziya_imeni_asadullo_gulomova/158922848218/" target="_blank" rel="noopener">
-              <i data-lucide="navigation"></i>
-              <span data-i18n="b_route">Маршрут в Яндекс Картах</span>
-            </a>
-            <p class="building-note" data-i18n="b_note">Дома, улицы и форма здания взяты с карты OpenStreetMap, фасады соседей условные. Фасад гимназии собран по фотографиям. Холл и второй этаж внутри созданы для модели, это не план здания.</p>
-            <p class="building-note building-note-google" data-i18n="b_note_g">Это настоящая 3D-съёмка Google: дома, деревья и дороги такие, какими их сняли с воздуха. Метки поставлены по карте OpenStreetMap.</p>
-          </div>
-
-          <div class="building-view">
-          <figure class="building-stage" id="buildingStage">
-            <img
-              class="building-fallback"
-              src="images/ass2.webp"
-              width="500"
-              height="375"
-              alt="Здание гимназии"
-              data-i18n-alt="g_building"
-              loading="lazy"
-            />
-            <canvas
-              id="schoolCanvas"
-              tabindex="0"
-              role="application"
-              aria-label="3D-модель гимназии. Стрелки поворачивают, плюс и минус меняют расстояние. Внутри стрелки вверх и вниз ведут вперёд и назад"
-              data-i18n-aria="b_canvas"
-            ></canvas>
-            <div class="drone-hud" aria-hidden="true">
-              <span class="hud-corner hud-tl"></span><span class="hud-corner hud-tr"></span>
-              <span class="hud-corner hud-bl"></span><span class="hud-corner hud-br"></span>
-              <span class="hud-rec">REC</span>
-              <span class="hud-time" id="hudTime">00:00:00:00</span>
-              <span class="hud-head" id="hudHead">N 000°</span>
-              <span class="hud-data">
-                <span>38.5801° N&nbsp;&nbsp;68.7933° E</span>
-                <span>H <b id="hudAlt">0 m</b>&nbsp;&nbsp;D <b id="hudDist">0 m</b></span>
-              </span>
-              <span class="hud-reticle"></span>
-            </div>
-            <div class="drone-grain" aria-hidden="true"></div>
-            <div class="map-pins">
-              <button type="button" class="map-pin map-pin-main" id="pinSchool"><span data-i18n="pin_school">Гимназия</span></button>
-              <button type="button" class="map-pin" id="pinStadium"><span data-i18n="pin_stadium">Стадион «Спартак»</span></button>
-              <button type="button" class="map-pin map-pin-alif" id="pinAlif"><span data-i18n="pin_alif">Алиф</span></button>
-              <button type="button" class="map-pin map-pin-street" id="pinStreet"><span data-i18n="pin_street">ул. Мирзо Турсунзаде</span></button>
-              <button type="button" class="map-pin" id="pinPark"><span data-i18n="pin_park">Детский парк</span></button>
-            </div>
-            <small class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>
-            <figcaption class="building-hint">
-              <i data-lucide="rotate-3d"></i>
-              <span class="hint-mouse" data-i18n="b_hint">Тяните мышью, приближайте Ctrl + колесом</span>
-              <span class="hint-touch" data-i18n="b_hint_touch">Тяните пальцем, приближайте двумя</span>
+      <section class="about cover" id="about" aria-labelledby="about-h">
+        <div class="wrap about-grid">
+          <h2 id="about-h" class="rise"><span data-t="about_h">О гимназии</span></h2>
+          <p class="say" data-say data-t="say">С 20 августа 2021 года гимназия работает в новом здании на улице Мирзо Турсунзаде. В нём есть <b>библиотека на 10 тысяч книг</b>, спортивный зал и площадка, <b>актовый зал на 110 мест</b> и <b>столовая на 210</b>.</p>
+          <figure class="rooms" data-rooms>
+            <!-- script.js draws the front here: the two windows of the legend, 52 and 13 times -->
+            <svg class="front" viewBox="0 0 640 478" aria-hidden="true"></svg>
+            <figcaption>
+              <p data-t="rooms">Сколько окон на рисунке, столько кабинетов в гимназии:</p>
+              <ul>
+                <li><svg class="win" viewBox="0 0 30 48" aria-hidden="true"><path d="M0 0h14v14H0zM16 0h14v14H16zM0 16h14v32H0zM16 16h14v32H16z" /></svg><span data-t="rooms_a">52 учебных</span></li>
+                <li><svg class="win win-arch" viewBox="0 0 30 48" aria-hidden="true"><path d="M0 14A14 14 0 0 1 14 0v14zM16 0a14 14 0 0 1 14 14H16zM0 16h14v32H0zM16 16h14v32H16z" /></svg><span data-t="rooms_b">13 предметных</span></li>
+              </ul>
             </figcaption>
-            <div class="view-tools" role="group" aria-label="Управление 3D" data-i18n-aria="v_tools">
-              <button type="button" id="toolIn" aria-label="Ближе" data-i18n-aria="v_in"><i data-lucide="plus"></i></button>
-              <button type="button" id="toolOut" aria-label="Дальше" data-i18n-aria="v_out"><i data-lucide="minus"></i></button>
-              <button type="button" id="toolFly" aria-pressed="true" aria-label="Облёт дроном" data-i18n-aria="v_fly">
-                <i data-lucide="pause" class="when-on"></i><i data-lucide="play" class="when-off"></i>
-              </button>
-              <button type="button" id="toolTime" aria-pressed="false" aria-label="Вечер" data-i18n-aria="v_time">
-                <i data-lucide="sun" class="when-on"></i><i data-lucide="moon" class="when-off"></i>
-              </button>
-              <button type="button" id="toolFull" aria-pressed="false" aria-label="На весь экран" data-i18n-aria="v_full">
-                <i data-lucide="minimize" class="when-on"></i><i data-lucide="maximize" class="when-off"></i>
-              </button>
-            </div>
-            <div class="view-fade" id="viewFade" aria-hidden="true"><span></span></div>
-            <div class="room-bar" id="roomBar" role="group" aria-label="Куда пройти" data-i18n-aria="w_rooms" hidden>
-              <button type="button" data-room="hall" aria-pressed="true" data-i18n="w_hall">Холл</button>
-              <button type="button" data-room="upper" aria-pressed="false" data-i18n="w_upper">2 этаж</button>
-              <button type="button" data-room="wing" aria-pressed="false" data-i18n="w_wing">Коридор</button>
-            </div>
-            <div class="walk-pad" id="walkPad" role="group" aria-label="Движение внутри" data-i18n-aria="w_pad" hidden>
-              <button type="button" class="walk-exit" id="leaveBtn"><i data-lucide="log-out"></i><span data-i18n="w_leave">Выйти</span></button>
-              <button type="button" class="walk-step" data-walk="-1" aria-label="Назад" data-i18n-aria="w_back"><i data-lucide="arrow-down"></i></button>
-              <button type="button" class="walk-step walk-go" data-walk="1" aria-label="Вперёд" data-i18n-aria="w_go"><i data-lucide="arrow-up"></i></button>
-            </div>
           </figure>
-          <div class="view-bar" role="group" aria-label="Виды" data-i18n-aria="v_views">
-            <button type="button" class="view-enter" id="enterBtn" aria-pressed="false"><i data-lucide="door-open"></i><span data-i18n="v_inside">Зайти внутрь</span></button>
-            <button type="button" data-view="facade" aria-pressed="false" data-i18n="v_facade">Фасад</button>
-            <button type="button" data-view="entrance" aria-pressed="false" data-i18n="v_entrance">Вход</button>
-            <button type="button" data-view="street" aria-pressed="false" data-i18n="v_street">С улицы</button>
-            <button type="button" data-view="yard" aria-pressed="false" data-i18n="v_yard">Двор</button>
-            <button type="button" data-view="top" aria-pressed="false" data-i18n="v_top">Сверху</button>
-          </div>
+          <div class="about-foot">
+            <p data-t="about_p">Учат на таджикском и русском языках. Раньше школа называлась гимназией №&nbsp;9 имени Низами Гянджеви.</p>
+            <p class="source"><span data-t="source">Источник:</span> <a class="link" href="https://asiaplus.news/2021/08/20/emomali-rahmon-i-rustam-emomali-otkryli-ryad-novyh-zdanij-v-dushanbe/" target="_blank" rel="noopener" data-t="source_name">«Азия-Плюс», 20 августа 2021 года</a></p>
           </div>
         </div>
       </section>
 
-      <!-- ================= TEACHERS ================= -->
-      <section class="section leadership" id="leadership">
-        <div class="girih girih-soft" aria-hidden="true"></div>
-        <div class="wrap people-head reveal">
-          <div>
-            <h2 class="section-title" data-i18n="lead_h">Учителя и руководство</h2>
-            <p data-i18n="lead_p">Директор, заместители и уроки гимназии. Листайте вбок.</p>
-          </div>
-          <div class="people-nav">
-            <button type="button" class="icon-btn" data-slide="-1" aria-label="Назад" data-i18n-aria="prev"><i data-lucide="arrow-left"></i></button>
-            <button type="button" class="icon-btn" data-slide="1" aria-label="Дальше" data-i18n-aria="next"><i data-lucide="arrow-right"></i></button>
-          </div>
+      <section class="day" id="day" aria-labelledby="day-h" data-day>
+        <div class="wrap day-head">
+          <h2 id="day-h" class="rise"><span data-t="day_h">С утра до&nbsp;вечера</span></h2>
+          <p data-t="day_p">Подвиньте солнце, и свет на школе изменится. Оно идёт так, как над Душанбе 22 сентября.</p>
         </div>
-        <div class="people-scroll" id="peopleScroll" tabindex="0" role="region" aria-label="Учителя и руководство" data-i18n-aria="lead_h">
-          <ul class="people">
-            <li class="person">
-              <figure>
-                <img src="images/lead_odilzoda.jpg" width="800" height="1000" loading="lazy" alt="Одилзода Маликноз Абухалим" data-i18n-alt="p1" />
-                <figcaption>
-                  <strong data-i18n="p1">Одилзода Маликноз Абухалим</strong>
-                  <span data-i18n="p1r">Директор</span>
-                </figcaption>
-              </figure>
+        <!-- day.js lays eight renders of the model here, one for each hour -->
+        <div class="sky" role="img" aria-label="Фасад гимназии в разное время дня" data-t-label="day_alt" data-sky>
+          <noscript><img src="images/light/wide-7.webp" alt="" /></noscript>
+        </div>
+        <div class="wrap dial">
+          <div class="path" data-path>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="path-hours" data-hours />
+              <path class="path-line" data-curve />
+              <path class="path-line path-gone" data-curve />
+            </svg>
+            <input type="range" min="405" max="1140" step="5" aria-label="Время дня" data-t-label="day_time" data-range />
+            <i class="sun"></i>
+            <span class="sun-up"><i class="sun"></i></span>
+          </div>
+          <p class="clock" aria-hidden="true" data-clock></p>
+          <p class="dial-line" data-line></p>
+        </div>
+      </section>
+
+      <section class="people cover" id="people" aria-labelledby="people-h">
+        <div class="wrap">
+          <h2 id="people-h" class="rise"><span data-t="people_h">Руководство</span></h2>
+          <div class="chief">
+            <figure class="arch"><img src="images/photo/director-860.webp" srcset="images/photo/director-480.webp 480w, images/photo/director-860.webp 860w" sizes="(max-width: 899px) 90vw, 560px" width="860" height="1075" loading="lazy" decoding="async" alt="Одилзода Маликноз Абухалим говорит в микрофон за трибуной" data-t-alt="p1_alt" /></figure>
+            <div class="chief-text">
+              <h3 class="chief-name rise" data-t="p1"><span style="--w:4.32">Одилзода</span> <span style="--w:4.38">Маликноз</span> <span style="--w:4.27">Абухалим</span></h3>
+              <p data-t="p1r">Директор гимназии</p>
+            </div>
+          </div>
+          <ul class="deputies">
+            <li>
+              <figure class="arch"><img src="images/photo/rahimov-960.webp" srcset="images/photo/rahimov-480.webp 480w, images/photo/rahimov-960.webp 960w" sizes="(max-width: 899px) 46vw, 300px" width="960" height="1200" loading="lazy" decoding="async" alt="Рахимов Джамшед за рабочим столом" data-t-alt="p2_alt" /></figure>
+              <div>
+                <h3 data-t="p2">Рахимов Джамшед</h3>
+                <p data-t="p2r">Первый заместитель директора, заместитель по учебной работе</p>
+              </div>
             </li>
-            <li class="person">
-              <figure>
-                <img src="images/lead_rahimov.jpg" width="800" height="1000" loading="lazy" alt="Рахимов Джамшед" data-i18n-alt="p2" />
-                <figcaption>
-                  <strong data-i18n="p2">Рахимов Джамшед</strong>
-                  <span data-i18n="p2r">Первый заместитель директора, заместитель по учебной работе</span>
-                </figcaption>
-              </figure>
-            </li>
-            <li class="person">
-              <figure>
-                <img src="images/lead_gafurova.jpg" width="800" height="1000" loading="lazy" alt="Гафурова Табассум" data-i18n-alt="p3" />
-                <figcaption>
-                  <strong data-i18n="p3">Гафурова Табассум</strong>
-                  <span data-i18n="p3r">Заместитель директора по воспитательной работе</span>
-                </figcaption>
-              </figure>
-            </li>
-            <li class="person person-wide">
-              <figure>
-                <img src="images/russian_week.jpg" width="1079" height="1079" loading="lazy" alt="Неделя русского языка" data-i18n-alt="p4" />
-                <figcaption>
-                  <strong data-i18n="p4">Неделя русского языка</strong>
-                  <span data-i18n="p4r">Педагоги на открытом уроке-соревновании 10 «В» и 10 «Д»</span>
-                </figcaption>
-              </figure>
-            </li>
-            <li class="person person-wide">
-              <figure>
-                <img src="images/lesson_5a.jpg" width="1080" height="810" loading="lazy" alt="Классный час в 5 «А»" data-i18n-alt="p5" />
-                <figcaption>
-                  <strong data-i18n="p5">Классный час в 5 «А»</strong>
-                  <span data-i18n="p5r">Ведёт классный руководитель Табассум Гафурова</span>
-                </figcaption>
-              </figure>
+            <li>
+              <figure class="arch"><img src="images/photo/gafurova-688.webp" srcset="images/photo/gafurova-480.webp 480w, images/photo/gafurova-688.webp 688w" sizes="(max-width: 899px) 46vw, 300px" width="688" height="860" loading="lazy" decoding="async" alt="Гафурова Табассум в голубом костюме" data-t-alt="p3_alt" /></figure>
+              <div>
+                <h3 data-t="p3">Гафурова Табассум</h3>
+                <p data-t="p3r">Заместитель директора по воспитательной работе</p>
+              </div>
             </li>
           </ul>
         </div>
       </section>
 
-      <!-- ================= CITY BAND + FACTS ================= -->
-      <section class="city" aria-label="Душанбе">
-        <img
-          class="city-photo"
-          src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Dushanbe_center_from_above.jpg/1920px-Dushanbe_center_from_above.jpg"
-          alt="Центр Душанбе с монументом Исмоили Сомони и флагштоком"
-          data-i18n-alt="city_alt"
-          loading="lazy"
-          width="1920"
-          height="1280"
-        />
-        <div class="city-shade" aria-hidden="true"></div>
-        <div class="wrap city-inner">
-          <p class="city-kicker" data-i18n="city_kicker">Душанбе, район Исмоили Сомони</p>
-          <dl class="facts">
-            <div class="fact">
-              <dt>3</dt>
-              <dd data-i18n="fact_langs">языка обучения: таджикский, русский и английский</dd>
-            </div>
-            <div class="fact">
-              <dt>250+</dt>
-              <dd data-i18n="fact_olymp">призёров городских и республиканских олимпиад</dd>
-            </div>
-            <div class="fact">
-              <dt>1&nbsp;942</dt>
-              <dd data-i18n="fact_insta">подписчика в Instagram гимназии</dd>
-            </div>
-            <div class="fact">
-              <dt>№&nbsp;9</dt>
-              <dd data-i18n="fact_name">прежний номер: Гимназия №&nbsp;9 имени Низами Гянджеви</dd>
-            </div>
-          </dl>
-        </div>
-        <a class="credit" href="https://commons.wikimedia.org/wiki/File:Dushanbe_center_from_above.jpg" target="_blank" rel="noopener">
-          Фото: Adam Harangozó, CC BY-SA 4.0
-        </a>
-      </section>
-
-      <!-- ================= ABOUT ================= -->
-      <section class="section about" id="about">
-        <div class="wrap about-grid reveal">
-          <div>
-            <h2 class="section-title" data-i18n="about_h">Школа, где учат знать и уметь</h2>
-          </div>
-          <div class="about-text">
-            <p class="lead" data-i18n="about_lead">
-              Гимназия объединяет академические традиции, современные методики обучения и
-              насыщенную школьную жизнь.
-            </p>
-            <p data-i18n="about_p">
-              Уроки, проекты, олимпиады и школьные праздники складываются в одну систему: ученик
-              получает знания и учится применять их.
-            </p>
-            <p data-i18n="about_side">
-              Кроме учебной программы гимназисты учатся критически мыслить, создавать новое и
-              работать в команде.
-            </p>
-          </div>
-        </div>
+      <section class="events" id="events" aria-labelledby="events-h">
         <div class="wrap">
-          <figure class="about-photo reveal">
-            <img
-              src="images/ass8.jpg"
-              width="1440"
-              height="1080"
-              loading="lazy"
-              alt="Педагоги гимназии на торжественном мероприятии"
-              data-i18n-alt="about_alt"
-            />
-          </figure>
-        </div>
-      </section>
-
-      <!-- ================= VALUES ================= -->
-      <section class="section values" id="values">
-        <div class="wrap values-grid">
-          <figure class="hero-figure reveal">
-            <svg class="star-line star-line-a" viewBox="0 0 100 100" aria-hidden="true">
-              <polygon points="50,0 64.64,14.64 85.36,14.64 85.36,35.36 100,50 85.36,64.64 85.36,85.36 64.64,85.36 50,100 35.36,85.36 14.64,85.36 14.64,64.64 0,50 14.64,35.36 14.64,14.64 35.36,14.64" />
-            </svg>
-            <svg class="star-line star-line-b" viewBox="0 0 100 100" aria-hidden="true">
-              <polygon points="50,0 64.64,14.64 85.36,14.64 85.36,35.36 100,50 85.36,64.64 85.36,85.36 64.64,85.36 50,100 35.36,85.36 14.64,85.36 14.64,64.64 0,50 14.64,35.36 14.64,14.64 35.36,14.64" />
-            </svg>
-            <!-- 3D star coin: the school building on the front, the seal on the back.
-                 Tilts with the pointer and turns over every few seconds. -->
-            <div class="coin-stage" id="coinStage">
-              <button
-                class="coin-tilt"
-                type="button"
-                id="coin"
-                aria-label="Перевернуть звезду"
-                data-i18n-aria="coin_flip"
-              >
-                <span class="coin" id="coinBody">
-                  <span class="coin-face coin-front">
-                    <img
-                      src="images/ass2.webp"
-                      width="500"
-                      height="375"
-                      alt="Здание гимназии имени Асадулло Гуломова"
-                      data-i18n-alt="hero_alt"
-                      loading="lazy"
-                    />
-                  </span>
-                  <span class="coin-edge" style="--z: -2px"></span>
-                  <span class="coin-edge" style="--z: -4px"></span>
-                  <span class="coin-edge" style="--z: -6px"></span>
-                  <span class="coin-edge" style="--z: -8px"></span>
-                  <span class="coin-edge" style="--z: -10px"></span>
-                  <span class="coin-edge" style="--z: -12px"></span>
-                  <span class="coin-face coin-back">
-                    <img src="images/sssa.jpg" width="787" height="773" alt="" />
-                  </span>
-                </span>
-              </button>
-            </div>
-          </figure>
-          <div class="reveal">
-            <h2 class="section-title" data-i18n="values_h">Три опоры гимназии</h2>
-            <p class="section-intro" data-i18n="values_intro">
-              На этих направлениях строятся учёба и воспитание.
-            </p>
-            <ul class="value-list">
-              <li class="value">
-                <span class="value-icon"><i data-lucide="book-open"></i></span>
-                <div>
-                  <h3 data-i18n="v1">Глубокие знания</h3>
-                  <p data-i18n="v1p">
-                    Фундаментальное изучение точных и гуманитарных дисциплин, языковая подготовка
-                    и интерес к исследованиям.
-                  </p>
-                </div>
-              </li>
-              <li class="value">
-                <span class="value-icon"><i data-lucide="shield-check"></i></span>
-                <div>
-                  <h3 data-i18n="v2">Сильная личность</h3>
-                  <p data-i18n="v2p">
-                    Воспитание характера, ответственности, патриотизма, честности и уважения к
-                    традициям.
-                  </p>
-                </div>
-              </li>
-              <li class="value">
-                <span class="value-icon"><i data-lucide="graduation-cap"></i></span>
-                <div>
-                  <h3 data-i18n="v3">Уверенное будущее</h3>
-                  <p data-i18n="v3p">Подготовка к поступлению в ведущие вузы страны и мира.</p>
-                </div>
-              </li>
-            </ul>
+          <h2 id="events-h" class="rise"><span data-t="events_h">События</span></h2>
+          <div class="news">
+            <article class="item item-first">
+              <figure class="shot"><img src="images/photo/russian-week-1350.webp" srcset="images/photo/russian-week-640.webp 640w, images/photo/russian-week-1350.webp 1350w" sizes="(max-width: 899px) 100vw, 800px" width="1350" height="900" loading="lazy" decoding="async" alt="Ученице вручают грамоту на Неделе русского языка" data-t-alt="e1_alt" /></figure>
+              <div>
+                <time datetime="2026-12-16" data-t="e1_d">16 декабря 2026</time>
+                <h3 data-t="e1">Неделя русского языка</h3>
+                <p data-t="e1_p">Открытый урок-соревнование 10 «В» и 10 «Д». Помогал 11 «В».</p>
+                <a class="link" href="https://www.instagram.com/p/DhAjhpAH2C7/" target="_blank" rel="noopener"><span data-t="post">Пост в Instagram</span><svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+              </div>
+            </article>
+            <article class="item">
+              <figure class="shot"><img src="images/photo/class-hour-1440.webp" srcset="images/photo/class-hour-640.webp 640w, images/photo/class-hour-1440.webp 1440w" sizes="(max-width: 899px) 100vw, 620px" width="1440" height="960" loading="lazy" decoding="async" alt="Учительница у экрана ведёт классный час, ученики сидят за партами" data-t-alt="e2_alt" /></figure>
+              <div>
+                <time datetime="2026-12-13" data-t="e2_d">13 декабря 2026</time>
+                <h3 data-t="e2">Классный час в 5 «А»</h3>
+                <p data-t="e2_p">Говорили о том, чем коррупция вредит обществу. Провела классный руководитель Табассум Гафурова.</p>
+                <a class="link" href="https://www.instagram.com/p/Dg5J7N4HyPz/" target="_blank" rel="noopener"><span data-t="post">Пост в Instagram</span><svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+              </div>
+            </article>
+            <article class="item">
+              <figure class="shot"><img src="images/photo/certificates-6b-1400.webp" srcset="images/photo/certificates-6b-640.webp 640w, images/photo/certificates-6b-1400.webp 1400w" sizes="(max-width: 899px) 100vw, 620px" width="1400" height="933" loading="lazy" decoding="async" alt="6 «Б» с сертификатами у витрины с наградами гимназии" data-t-alt="e3_alt" /></figure>
+              <div>
+                <time datetime="2026-12-05" data-t="e3_d">5 декабря 2026</time>
+                <h3 data-t="e3">Победа 6 «Б»</h3>
+                <p data-t="e3_p">Класс победил в конкурсе «Ту қалби Тоҷикистон — Душанбе».</p>
+                <a class="link" href="https://www.instagram.com/p/Dgke8o3n0Es/" target="_blank" rel="noopener"><span data-t="post">Пост в Instagram</span><svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ================= SCHOOL LIFE ================= -->
-      <section class="section life" id="life">
+      <section class="champions cover" id="champions" aria-labelledby="champions-h">
         <div class="wrap">
-          <div class="section-head reveal">
-            <div>
-              <h2 class="section-title" data-i18n="life_h">Олимпиады, праздники, кружки и спорт</h2>
-            </div>
-            <p data-i18n="life_intro">После уроков гимназисты готовятся к олимпиадам, выступают на праздниках, занимаются в кружках и играют за свою команду.</p>
-          </div>
-
-          <div class="life-grid">
-            <figure class="life-photo reveal">
-              <img src="images/awards_6b.jpg" width="1080" height="1080" alt="6 «Б» с наградами конкурса «Ту қалби Тоҷикистон — Душанбе»" data-i18n-alt="life_cap" loading="lazy" />
-              <figcaption data-i18n="life_cap">6 «Б» с наградами конкурса «Ту қалби Тоҷикистон — Душанбе»</figcaption>
-            </figure>
-
-            <ul class="life-list">
-              <li class="life-item reveal">
-                <span class="life-icon"><i data-lucide="trophy"></i></span>
-                <h3 data-i18n="l1">Олимпиады</h3>
-                <p data-i18n="l1p">Более 250 гимназистов стали призёрами городских и республиканских олимпиад.</p>
-              </li>
-              <li class="life-item reveal">
-                <span class="life-icon"><i data-lucide="music"></i></span>
-                <h3 data-i18n="l2">Праздники и концерты</h3>
-                <p data-i18n="l2p">День учителя, День государственного языка, Навруз: ученики сами готовят выступления и поздравления.</p>
-              </li>
-              <li class="life-item reveal">
-                <span class="life-icon"><i data-lucide="flask-conical"></i></span>
-                <h3 data-i18n="l3">Научные кружки</h3>
-                <p data-i18n="l3p">Для тех, кто хочет изучать предмет глубже школьной программы.</p>
-              </li>
-              <li class="life-item reveal">
-                <span class="life-icon"><i data-lucide="volleyball"></i></span>
-                <h3 data-i18n="l4">Спорт</h3>
-                <p data-i18n="l4p">Спортивные турниры между классами и школами.</p>
-              </li>
-            </ul>
+          <h2 id="champions-h" class="rise"><span data-t="champions_h">Чемпионы</span></h2>
+          <div class="winners">
+            <article class="winner">
+              <figure class="shot"><img src="images/photo/sattorov-1160.webp" srcset="images/photo/sattorov-560.webp 560w, images/photo/sattorov-1160.webp 1160w" sizes="(max-width: 899px) 100vw, 560px" width="1160" height="1450" loading="lazy" decoding="async" alt="Абубакр Сатторов в спортивной форме" data-t-alt="c1_alt" /></figure>
+              <div>
+                <h3 data-t="c1">Абубакр Сатторов</h3>
+                <p class="winner-title" data-t="c1_t">Чемпион Азии по ММА</p>
+                <p data-t="c1_p">Ученик 11 «Е». Занял первое место на чемпионате в Душанбе 7–10 декабря 2026 года.</p>
+                <a class="link" href="https://www.instagram.com/p/Dg5G40Wn1uF/" target="_blank" rel="noopener"><span data-t="post">Пост в Instagram</span><svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+              </div>
+            </article>
+            <article class="winner winner-second">
+              <figure class="shot"><img src="images/photo/dehkanov-1215.webp" srcset="images/photo/dehkanov-640.webp 640w, images/photo/dehkanov-1215.webp 1215w" sizes="(max-width: 899px) 100vw, 640px" width="1215" height="810" loading="lazy" decoding="async" alt="Шахриёр Дехканов с чемпионским поясом" data-t-alt="c2_alt" /></figure>
+              <div>
+                <h3 data-t="c2">Шахриёр Дехканов</h3>
+                <p class="winner-title" data-t="c2_t">Абсолютный чемпион Таджикистана по тхэквондо</p>
+                <p data-t="c2_p">Ученик 6 «Д», вес 41&nbsp;кг. Пояс ему вручил министр внутренних дел. Такой титул есть только у четырёх спортсменов.</p>
+                <a class="link" href="https://www.instagram.com/p/Dg5D_Z2n-mX/" target="_blank" rel="noopener"><span data-t="post">Пост в Instagram</span><svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ================= INSTAGRAM / EVENTS ================= -->
-      <section class="section insta" id="instagram">
-        <div class="wrap">
-          <div class="insta-profile reveal">
-            <img class="insta-avatar" src="images/surattt.jpg" alt="" width="84" height="84" loading="lazy" />
-            <div class="insta-meta">
-              <h2 class="insta-handle">
-                @gym.asadullo<wbr />.gulomov
-              </h2>
-              <p data-i18n="insta_text">Новости, фото и видео с мероприятий гимназии.</p>
-              <ul class="insta-stats">
-                <li><strong>1&nbsp;943</strong> <span data-i18n="insta_followers">подписчика</span></li>
-                <li><strong data-i18n="insta_city">Душанбе</strong></li>
-              </ul>
-            </div>
-            <a
-              class="btn btn-insta"
-              href="https://www.instagram.com/gym.asadullo.gulomov/"
-              target="_blank"
-              rel="noopener"
-            >
-              <i data-lucide="instagram"></i>
-              <span data-i18n="insta_follow">Подписаться</span>
-            </a>
-          </div>
-
-          <div class="highlights reveal">
-            <h3 data-i18n="hl_h">Архив сторис по учебным годам</h3>
-            <ul class="hl-list" id="hlList"></ul>
-          </div>
-
-          <div class="section-head reveal">
-            <h2 class="section-title" data-i18n="events_h">События</h2>
-            <p data-i18n="events_intro">Последние публикации гимназии. Нажмите на карточку, чтобы открыть пост.</p>
-          </div>
-
-          <div class="posts" id="posts"></div>
-        </div>
-      </section>
-
-      <!-- ================= GALLERY ================= -->
-      <section class="section gallery" id="gallery">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <h2 class="section-title" data-i18n="gallery_h">Галерея</h2>
-            <p data-i18n="gallery_intro">Фотографии с уроков, праздников и школьных мероприятий.</p>
-          </div>
-          <div class="mosaic">
-            <button class="tile tile-wide" type="button" data-full="images/ass10.jpg">
-              <img src="images/ass10.jpg" alt="Ученики гимназии в классе" data-i18n-alt="g_class" loading="lazy" />
-            </button>
-            <button class="tile tile-wide" type="button" data-full="images/lesson_5a.jpg">
-              <img src="images/lesson_5a.jpg" alt="Классный час в 5 «А»" data-i18n-alt="p5" loading="lazy" />
-            </button>
-            <button class="tile" type="button" data-full="images/ass11.jpeg">
-              <img src="images/ass11.jpeg" alt="Ученицы выступают на школьной линейке" data-i18n-alt="g_speech" loading="lazy" />
-            </button>
-            <button class="tile tile-wide" type="button" data-full="images/ass8.jpg">
-              <img src="images/ass8.jpg" alt="Педагоги гимназии на торжественном мероприятии" data-i18n-alt="about_alt" loading="lazy" />
-            </button>
-            <button class="tile" type="button" data-full="images/ass2.webp">
-              <img src="images/ass2.webp" alt="Здание гимназии" data-i18n-alt="g_building" loading="lazy" />
-            </button>
+      <section class="gallery cover" id="gallery" aria-labelledby="gallery-h">
+        <div class="wrap gallery-head">
+          <h2 id="gallery-h" class="rise"><span data-t="gallery_h">Уроки в кадре</span></h2>
+          <div class="gallery-arrows">
+            <button type="button" class="round" data-scroll="-1" aria-label="Предыдущие фото" data-t-label="prev"><svg class="icon" aria-hidden="true"><use href="#i-left" /></svg></button>
+            <button type="button" class="round" data-scroll="1" aria-label="Следующие фото" data-t-label="next"><svg class="icon" aria-hidden="true"><use href="#i-right" /></svg></button>
           </div>
         </div>
+        <ul class="strip" data-strip tabindex="0" aria-label="Фотографии" data-t-label="photos">
+          <li><button type="button" data-zoom><img src="images/photo/open-lesson-1440.webp" srcset="images/photo/open-lesson-640.webp 640w, images/photo/open-lesson-1440.webp 1440w" sizes="(max-width: 899px) 84vw, 780px" width="1440" height="960" loading="lazy" decoding="async" alt="Две ученицы выступают на открытом уроке" data-t-alt="g1_alt" /></button><p data-t="g1">Открытый урок русского языка</p></li>
+          <li><button type="button" data-zoom><img src="images/photo/pupils-5a-1320.webp" srcset="images/photo/pupils-5a-640.webp 640w, images/photo/pupils-5a-1320.webp 1320w" sizes="(max-width: 899px) 84vw, 700px" width="1320" height="990" loading="lazy" decoding="async" alt="Ученики 5 «А» за партами у окна" data-t-alt="g2_alt" /></button><p data-t="g2">5 «А» на классном часе</p></li>
+          <li><button type="button" data-zoom><img src="images/photo/jury-1440.webp" srcset="images/photo/jury-640.webp 640w, images/photo/jury-1440.webp 1440w" sizes="(max-width: 899px) 84vw, 780px" width="1440" height="960" loading="lazy" decoding="async" alt="Педагоги за столом слушают выступления" data-t-alt="g3_alt" /></button><p data-t="g3">Педагоги на уроке-соревновании 10 «В» и 10 «Д»</p></li>
+          <li><button type="button" data-zoom><img src="images/photo/class-photo-1080.webp" srcset="images/photo/class-photo-640.webp 640w, images/photo/class-photo-1080.webp 1080w" sizes="(max-width: 899px) 84vw, 880px" width="1080" height="640" loading="lazy" decoding="async" alt="Большая группа учеников стоит в классе" data-t-alt="g4_alt" /></button><p data-t="g4">Ученики гимназии в классе</p></li>
+          <li><button type="button" data-zoom><img src="images/photo/desks-5a-1440.webp" srcset="images/photo/desks-5a-640.webp 640w, images/photo/desks-5a-1440.webp 1440w" sizes="(max-width: 899px) 84vw, 740px" width="1440" height="1020" loading="lazy" decoding="async" alt="5 «А» сидит за партами, один ученик стоит" data-t-alt="g5_alt" /></button><p data-t="g5">За партами, 5 «А»</p></li>
+        </ul>
       </section>
 
-      <!-- ================= FAQ ================= -->
-      <section class="section faq" id="faq">
-        <div class="wrap faq-grid">
-          <div class="reveal">
-            <h2 class="section-title" data-i18n="faq_h">Что спрашивают родители</h2>
-          </div>
-          <div class="faq-list reveal">
-            <details open>
-              <summary><span data-i18n="q1">Открыт ли приём в гимназию?</span><i data-lucide="plus"></i></summary>
-              <p data-i18n="a1">Да, приём документов на 2026/2027 учебный год открыт. Условия приёма уточняйте в гимназии или в сообщениях Instagram.</p>
-            </details>
-            <details>
-              <summary><span data-i18n="q2">На каких языках ведётся обучение?</span><i data-lucide="plus"></i></summary>
-              <p data-i18n="a2">На таджикском, русском и английском.</p>
-            </details>
-            <details>
-              <summary><span data-i18n="q3">Где находится гимназия?</span><i data-lucide="plus"></i></summary>
-              <p data-i18n="a3">В Душанбе, в районе Исмоили Сомони. Точку на карте можно открыть в разделе «Контакты».</p>
-            </details>
-            <details>
-              <summary><span data-i18n="q4">Как гимназия называлась раньше?</span><i data-lucide="plus"></i></summary>
-              <p data-i18n="a4">Гимназия № 9 имени Низами Гянджеви. Сейчас она носит имя Асадулло Гуломова.</p>
-            </details>
-            <details>
-              <summary><span data-i18n="q5">Где следить за новостями?</span><i data-lucide="plus"></i></summary>
-              <p data-i18n="a5">В Instagram @gym.asadullo.gulomov: там публикуются фото и видео с мероприятий, а сторис собраны по учебным годам.</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= CONTACTS ================= -->
-      <section class="contacts" id="contacts">
-        <img
-          class="contacts-bg"
-          src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Dushanbe_Flagole_and_the_Presidential_Palace.jpg/1920px-Dushanbe_Flagole_and_the_Presidential_Palace.jpg"
-          alt=""
-          loading="lazy"
-        />
-        <div class="contacts-shade" aria-hidden="true"></div>
+      <section class="contacts cover" id="contacts" aria-labelledby="contacts-h">
         <div class="wrap contacts-grid">
-          <div class="contact-card reveal">
-            <h2 class="section-title" data-i18n="contact_h">Приходите к нам</h2>
-            <dl class="contact-list">
-              <div>
-                <dt><i data-lucide="map-pin"></i><span data-i18n="contact_addr">Адрес</span></dt>
-                <dd data-i18n="contact_place">г. Душанбе, ул. Мирзо Турсунзаде, 76</dd>
-              </div>
-              <div>
-                <dt><i data-lucide="instagram"></i><span>Instagram</span></dt>
-                <dd>
-                  <a href="https://www.instagram.com/gym.asadullo.gulomov/" target="_blank" rel="noopener">@gym.asadullo.gulomov</a>
-                </dd>
-              </div>
-            </dl>
-            <a
-              class="btn btn-primary"
-              href="https://yandex.tj/maps/org/gimnaziya_imeni_asadullo_gulomova/158922848218/"
-              target="_blank"
-              rel="noopener"
-            >
-              <i data-lucide="map"></i>
-              <span data-i18n="contact_map">Открыть на карте</span>
-            </a>
+          <div class="contacts-text">
+            <h2 id="contacts-h" class="rise"><span data-t="contacts_h">Как нас найти</span></h2>
+            <address data-t="address">Душанбе,<br />улица Мирзо Турсунзаде,&nbsp;76</address>
+            <p data-t="near">Рядом стадион «Спартак» и офис «Алиф».</p>
+            <div class="actions">
+              <a class="btn" href="https://yandex.tj/maps/org/gimnaziya_imeni_asadullo_gulomova/158922848218/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg><span data-t="route">Маршрут в Яндекс Картах</span></a>
+              <a class="btn btn-line" href="https://www.instagram.com/gym.asadullo.gulomov/" target="_blank" rel="noopener"><span data-t="insta">Написать в Instagram</span><svg class="icon" aria-hidden="true"><use href="#i-out" /></svg></a>
+            </div>
           </div>
-          <figure class="contacts-photo reveal">
-            <img src="images/ass2.webp" width="500" height="375" loading="lazy" alt="Здание гимназии" data-i18n-alt="g_building" />
+          <figure class="map" data-map>
+            <svg role="img" aria-label="Карта улиц вокруг гимназии" data-t-label="map" viewBox="-300 -230 600 460" preserveAspectRatio="xMidYMid slice"></svg>
+            <figcaption>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></figcaption>
           </figure>
         </div>
-        <a class="credit" href="https://commons.wikimedia.org/wiki/File:Dushanbe_Flagole_and_the_Presidential_Palace.jpg" target="_blank" rel="noopener">
-          Фото: Adam Harangozó, CC BY-SA 4.0
-        </a>
+        <div class="wrap faq">
+          <h2 class="rise faq-h"><span data-t="faq_h">Вопросы родителей</span></h2>
+          <div class="faq-list">
+            <details name="faq"><summary><span data-t="q1">Как поступить в гимназию?</span><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary><p data-t="a1">Условия и сроки приёма узнавайте в самой гимназии на улице Мирзо Турсунзаде,&nbsp;76, или в сообщениях её Instagram.</p></details>
+            <details name="faq"><summary><span data-t="q2">На каких языках учат?</span><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary><p data-t="a2">На таджикском и русском.</p></details>
+            <details name="faq"><summary><span data-t="q3">Как школа называлась раньше?</span><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary><p data-t="a3">Гимназия №&nbsp;9 имени Низами Гянджеви.</p></details>
+            <details name="faq"><summary><span data-t="q4">Где следить за новостями?</span><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary><p><span data-t="a4">В Instagram гимназии: туда выкладывают фото и видео с уроков, праздников и соревнований.</span> <a class="link" href="https://www.instagram.com/gym.asadullo.gulomov/" target="_blank" rel="noopener">@gym.asadullo.gulomov</a></p></details>
+            <details name="faq"><summary><span data-t="q5">Можно ли напечатать школу на 3D-принтере?</span><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary><div class="files">
+              <p data-t="a5">Да, файлы модели бесплатные. Внутри показаны только места, которые есть на видео открытия, планировка условная.</p>
+              <p><b data-t="file_out">Здание</b> <a class="link" href="models/school.stl" download data-file="STL" data-mb="6.1">STL</a> <a class="link" href="models/school.glb" download data-file="GLB" data-mb="6.0">GLB</a></p>
+              <p><b data-t="file_in">Холл и коридор</b> <a class="link" href="models/hall.stl" download data-file="STL" data-mb="3.4">STL</a> <a class="link" href="models/hall.glb" download data-file="GLB" data-mb="6.2">GLB</a></p>
+            </div></details>
+          </div>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="wrap footer-row">
-        <div class="footer-brand">
-          <img src="images/surattt.jpg" alt="" width="44" height="44" loading="lazy" />
-          <div>
-            <strong data-i18n="footer_name">Гимназия имени Асадулло Гуломова</strong>
-            <span data-i18n="footer_former">Ранее — Гимназия № 9 имени Низами Гянджеви</span>
-          </div>
-        </div>
-        <p data-i18n="footer_copy">© 2026 Гимназия имени Асадулло Гуломова, Душанбе</p>
+    <footer class="end">
+      <div class="wrap">
+        <img src="images/seal-240.webp" width="120" height="120" loading="lazy" decoding="async" alt="Печать гимназии" data-t-alt="seal" />
+        <p class="end-name" data-t="name">Гимназия имени Асадулло Гуломова</p>
+        <p data-t="end_p">Душанбе, улица Мирзо Турсунзаде,&nbsp;76</p>
+        <p class="end-small"><span data-t="end_map">Дома и улицы вокруг школы взяты с карты</span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. <span data-t="end_faces">Фасады соседних домов условные.</span></p>
       </div>
-      <p class="wrap footer-credits" data-i18n="footer_credits">
-        Фото Душанбе: Wikimedia Commons, лицензии CC BY и CC BY-SA. Авторы указаны на фотографиях.
-      </p>
     </footer>
 
-    <!-- ================= MOBILE DOCK ================= -->
-    <nav class="dock" aria-label="Быстрое меню">
-      <a href="#top"><i data-lucide="house"></i><span data-i18n="dock_home">Главная</span></a>
-      <a href="#leadership"><i data-lucide="users"></i><span data-i18n="nav_teachers">Учителя</span></a>
-      <a class="dock-insta" href="https://www.instagram.com/gym.asadullo.gulomov/" target="_blank" rel="noopener" aria-label="Instagram">
-        <span class="dock-insta-ring"><i data-lucide="instagram"></i></span>
-      </a>
-      <a href="#gallery"><i data-lucide="images"></i><span data-i18n="dock_gallery">Галерея</span></a>
-      <a href="#contacts"><i data-lucide="phone"></i><span data-i18n="dock_contacts">Контакты</span></a>
+    <nav class="dock" aria-label="Разделы" data-t-label="sections" data-dock>
+      <a href="#about"><svg class="icon" aria-hidden="true"><use href="#i-school" /></svg><span data-t="d_about">О школе</span></a>
+      <a href="#people"><svg class="icon" aria-hidden="true"><use href="#i-people" /></svg><span data-t="d_people">Люди</span></a>
+      <button type="button" class="dock-3d" data-enter="hall">
+        <svg class="door" viewBox="0 0 28 30" aria-hidden="true">
+          <path class="door-frame" d="M3 29V12.5a11 11 0 0 1 22 0V29" />
+          <path class="door-leaf door-left" d="M6 29V12.7a8 8 0 0 1 7.4-7.97V29Z" />
+          <path class="door-leaf door-right" d="M22 29V12.7a8 8 0 0 0-7.4-7.97V29Z" />
+        </svg>
+        <span data-t="d_enter">Войти</span>
+      </button>
+      <a href="#events"><svg class="icon" aria-hidden="true"><use href="#i-date" /></svg><span data-t="d_events">События</span></a>
+      <a href="#contacts"><svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg><span data-t="d_contacts">Адрес</span></a>
     </nav>
 
-    <!-- ================= STORY VIEWER ================= -->
-    <dialog class="story-modal" id="storyModal" aria-labelledby="storyTitle">
-      <div class="story-progress"><span></span></div>
-      <header class="story-top">
-        <img src="images/surattt.jpg" alt="" width="36" height="36" />
-        <div>
-          <strong>gym.asadullo.gulomov</strong>
-          <time id="storyDate"></time>
-        </div>
-        <button class="story-close" type="button" aria-label="Закрыть" data-i18n-aria="close">
-          <i data-lucide="x"></i>
-        </button>
-      </header>
-      <img class="story-media" id="storyMedia" alt="" />
-      <button class="story-nav story-prev" type="button" aria-label="Назад" data-i18n-aria="prev"><i data-lucide="chevron-left"></i></button>
-      <button class="story-nav story-next" type="button" aria-label="Дальше" data-i18n-aria="next"><i data-lucide="chevron-right"></i></button>
-      <footer class="story-bottom">
-        <h3 id="storyTitle"></h3>
-        <p id="storyDesc"></p>
-        <a class="btn btn-insta" id="storyLink" href="https://www.instagram.com/gym.asadullo.gulomov/" target="_blank" rel="noopener">
-          <i data-lucide="instagram"></i>
-          <span data-i18n="open_insta">Открыть в Instagram</span>
-        </a>
-      </footer>
-    </dialog>
-
-    <!-- ================= LIGHTBOX ================= -->
-    <dialog class="lightbox" id="lightbox">
-      <img alt="" />
-      <button class="lightbox-close" type="button" aria-label="Закрыть" data-i18n-aria="close">
-        <i data-lucide="x"></i>
-      </button>
+    <dialog class="zoom" data-zoomed>
+      <form method="dialog"><button class="round" aria-label="Закрыть" data-t-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button></form>
     </dialog>
   </body>
 </html>

@@ -25,3 +25,12 @@ lerna-debug.log*
 # 3D build: temporary files
 models/build/out/
 __pycache__/
+
+# Tools: local files
+.claude/
+.playwright-mcp/
+.impeccable/review/
+.impeccable/mocks/
+
+# Photos that are not on the site stay on this computer
+originals/spare/

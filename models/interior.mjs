@@ -1,14 +1,18 @@
-// Writes interior.sculta: the grand hall, the staircase, the gallery and the
-// second-floor corridor of the gymnasium. Build it with
+// Writes interior.sculta: the hall, the staircase, the gallery and the second-floor corridor of the gymnasium.
 //   node models/interior.mjs
 //   npx sculta-3d eval --strict --scene --out interior.glb models/interior.sculta
 // Metres, z up, the entrance doors are at y = 0 and the hall runs toward +y.
-// Finishes follow photos of the school; the layout is a model, not a survey.
-import { n, pt, box, span, cyl, move, lathe, rod, poly, cut, both, seq, model } from "./kit.mjs";
+// Shapes and finishes follow the video of the opening: square white columns with sand panels, white frames on the
+// walls, ceilings with blue light, granite stairs with steel rails, mosaic over the landing, a corridor under a
+// white and peach ceiling. The plan is a model, not a survey.
+import fs from "node:fs";
+import { n, pt, box, span, cyl, move, lathe, rod, poly, loft, both, seq, model } from "./kit.mjs";
 
 const F = 4.2; // second floor
-const C = 8.8; // hall ceiling
-const D = 19.4; // hall depth
+const C = 8.8; // top ceiling
+const S = 8.3; // its lower layer
+const G = 3.75; // ceiling under the gallery
+const D = 19.4; // depth of the hall
 const STEPS = 13;
 const R = 2.1 / STEPS;
 const RUN = 0.32;
@@ -16,355 +20,491 @@ const YS = 12.6; // first step
 const YL = YS + 12 * RUN; // landing
 const YB = 17.1; // front edge of the side flights
 const XE = 2.2 + 12 * RUN; // where the side flights meet the gallery
+const H = 7.5; // ceiling of the corridor
 
 const MAT = {
-  floor: "color=(0.90,0.88,0.84), roughness=0.12",
-  honey: "color=(0.70,0.47,0.22), roughness=0.14",
-  emperador: "color=(0.20,0.13,0.10), roughness=0.14",
-  stucco: "color=(0.93,0.90,0.84), roughness=0.8",
-  white: "color=(0.95,0.94,0.91), roughness=0.55",
-  marble: "color=(0.90,0.88,0.85), roughness=0.16",
-  walnut: "color=(0.36,0.21,0.12), roughness=0.42",
-  fluted: "color=(0.34,0.20,0.12), roughness=0.45",
-  leather: "color=(0.55,0.42,0.30), roughness=0.5",
+  tile: "color=(0.91,0.90,0.86), roughness=0.12",
+  ochre: "color=(0.74,0.51,0.30), roughness=0.14",
+  umber: "color=(0.29,0.19,0.13), roughness=0.14",
+  wall: "color=(0.93,0.915,0.88), roughness=0.75",
+  white: "color=(0.96,0.955,0.935), roughness=0.5",
+  sand: "color=(0.80,0.70,0.565), roughness=0.7",
+  granite: "color=(0.55,0.53,0.50), roughness=0.3",
+  oak: "color=(0.52,0.33,0.19), roughness=0.4",
+  wenge: "color=(0.17,0.10,0.075), roughness=0.35",
+  steel: "color=(0.80,0.81,0.83), metallic=1, roughness=0.22",
+  clay: "color=(0.66,0.35,0.23), roughness=0.6",
+  checker: "color=(0.92,0.86,0.78), roughness=0.85",
+  blind: "color=(0.93,0.86,0.74), roughness=0.9",
   carpet: "color=(0.16,0.165,0.18), roughness=1",
-  pot: "color=(0.94,0.93,0.90), roughness=0.3",
-  shade: "color=(0.86,0.80,0.70), roughness=0.9",
-  caseback: "color=(0.90,0.88,0.84), roughness=0.6",
-  gold: "color=(0.90,0.76,0.52), metallic=1, roughness=0.2",
-  bronze: "color=(0.10,0.085,0.075), metallic=0.8, roughness=0.36",
+  black: "color=(0.03,0.03,0.035), roughness=0.4",
+  gold: "color=(0.90,0.70,0.32), metallic=1, roughness=0.28",
+  art: "color=(0.8,0.7,0.5), roughness=0.4",
   glass: "color=(0.86,0.94,0.93), alpha=0.14, roughness=0.03",
-  led: "color=(1,0.95,0.85), emissive=(1,0.86,0.66), emissive_strength=6",
-  lamp: "color=(1,0.97,0.9), emissive=(1,0.92,0.78), emissive_strength=10",
-  lattice: "color=(0.80,0.63,0.32), metallic=0.6, roughness=0.35",
-  seal: "color=(0.9,0.9,0.9), roughness=0.5"
+  led: "color=(0.2,0.3,1), emissive=(0.12,0.22,1), emissive_strength=6",
+  lamp: "color=(1,1,0.97), emissive=(1,0.97,0.9), emissive_strength=10",
+  pane: "color=(1,0.98,0.92), emissive=(1,0.95,0.84), emissive_strength=2",
+  digit: "color=(1,0.1,0.05), emissive=(1,0.06,0.03), emissive_strength=6"
 };
-
 const { add, write } = model(MAT);
 
-// a box in the plane of a wall: along it, out of it, up
+// what Blender needs to know: where the lamps, the blue strips and the plants are
+const INFO = { spots: [], lamps: [], leds: [], plants: [] };
+
+// ---------------------------------------------------------------- walls as drawing boards
+// [the way the wall looks, its plane]; on it u runs along, z up, o out of the wall
 const WALL = {
-  L: (u, o) => [-8 + o, u], R: (u, o) => [8 - o, u], B: (u, o) => [u, D - o], FR: (u, o) => [u, o],
-  N: (u, o) => [u, 12.1 - o], S: (u, o) => [u, 8.9 + o], E: (u, o) => [26 - o, u]
+  L: ["x+", -8], R: ["x-", 8], B: ["y-", D], FR: ["y+", 0], N: ["y-", 12.1], S: ["y+", 8.9], E: ["x-", 26],
+  U: ["y-", YB], GL: ["x+", -4.5], GR: ["x-", 4.5], GF: ["y+", 3.6]
 };
-const alongX = { B: 1, FR: 1, N: 1, S: 1 };
-function wbox(w, su, so, sz, u, o, z) {
-  const [x, y] = WALL[w](u, o);
-  return alongX[w] ? box(su, so, sz, x, y, z) : box(so, su, sz, x, y, z);
+const alongX = w => WALL[w][0][0] === "y";
+const at = (w, u, o) => {
+  const [way, p] = WALL[w];
+  const q = way[1] === "+" ? p + o : p - o;
+  return alongX(w) ? [u, q] : [q, u];
+};
+const wbox = (w, su, so, sz, u, o, z) => {
+  const [x, y] = at(w, u, o);
+  return alongX(w) ? box(su, so, sz, x, y, z) : box(so, su, sz, x, y, z);
+};
+const wpt = (w, u, o, z) => [...at(w, u, o), z];
+/** Turns a shape drawn flat (x along, y up, z out of the wall) into place; k mirrors x where the wall needs it. */
+const TURN = { "y-": 0, "y+": 180, "x+": 90, "x-": -90 };
+const flip = w => (WALL[w][0] === "y+" || WALL[w][0] === "x-" ? -1 : 1);
+const hang = (w, solid) => {
+  const [way, p] = WALL[w];
+  const [x, y] = alongX(w) ? [0, p] : [p, 0];
+  return `(${solid} | rot(90,0,0) | rot(0,0,${TURN[way]}) | move(${n(x)},${n(y)},0))`;
+};
+
+// a moulding swept around a rectangle: one piece with mitred corners. Slopes stay under 45 degrees,
+// so each side takes one strip of the light map.
+const THIN = [[0, 0], [0.018, 0.017], [0.05, 0.017], [0.066, 0.004], [0.066, 0]];
+const WIDE = [[0, 0], [0.014, 0.013], [0.042, 0.013], [0.06, 0.03], [0.096, 0.03], [0.122, 0.006], [0.122, 0]];
+const swept = (prof, su, sz, u, z) => {
+  const [a, b] = [su / 2, sz / 2];
+  const path = [[u - a, z - b], [u + a, z - b], [u + a, z + b], [u - a, z + b]].map(p => pt(...p, 0)).join(",");
+  return `sweep([${prof.map(([i, o]) => pt(-i, -o)).reverse().join(",")}], [${path}], closed=true)`;
+};
+const HOLES = {}; // what covers each wall: the wall itself is left out there, so no light is computed for hidden places
+const hide = (w, u0, u1, z0, z1) => (HOLES[w] ||= []).push([[u0, z0], [u1, z0], [u1, z1], [u0, z1]]);
+/** A wall 30 cm thick: its outline (along, up) without everything that hangs on it. */
+const wall = (name, w, line, more = []) => {
+  const k = flip(w);
+  const turn = p => (k > 0 ? p : p.map(([u, z]) => [-u, z]).reverse());
+  add(name, "wall", hang(w, poly(turn(line), -0.3, 0, [...(HOLES[w] || []), ...more].map(turn))));
+};
+/** White frame with a sand field; names keep the region letter first. */
+function panel(reg, w, u0, u1, z0, z1, { prof = WIDE, field = "sand" } = {}) {
+  hide(w, u0 + 0.05, u1 - 0.05, z0 + 0.05, z1 - 0.05);
+  const [su, sz, u, z] = [u1 - u0, z1 - z0, (u0 + u1) / 2, (z0 + z1) / 2];
+  add(`${reg}_fr`, "white", hang(w, swept(prof, su, sz, flip(w) * u, z)));
+  const i = prof === WIDE ? 0.114 : 0.06;
+  if (field) add(`${reg}_field`, field, wbox(w, su - 2 * i, 0.012, sz - 2 * i, u, 0.006, z));
 }
-const wpt = (w, u, o, z) => [...WALL[w](u, o), z];
-// rectangular moulding on a wall
-const frame = (w, su, sz, u, z, t = 0.05, o = 0.02) => [
-  ...both(s => wbox(w, su, o, t, u, o / 2, z + (s * (sz - t)) / 2)),
-  ...both(s => wbox(w, t, o, sz - 2 * t, u + (s * (su - t)) / 2, o / 2, z))
-];
+const art = (reg, key, w, su, sz, u, z, o = 0.035, t = 0.03) => add(`${reg}_art_${key}`, "art", wbox(w, su, t, sz, u, o, z));
+function disc(reg, key, w, r, u, z, o = 0.03) {
+  const [x, y] = at(w, u, o);
+  add(`${reg}_art_${key}`, "art", `cyl(${n(r)},0.03, segs=64, axis=${alongX(w) ? "y" : "x"}, at=${pt(x, y, z)})`);
+}
+
+// ---------------------------------------------------------------- outlines on plan
+const inset = (p, d) => p.map((b, i) => {
+  const a = p[(i + p.length - 1) % p.length];
+  const c = p[(i + 1) % p.length];
+  const nrm = (s, e) => { const L = Math.hypot(e[0] - s[0], e[1] - s[1]); return [-(e[1] - s[1]) / L, (e[0] - s[0]) / L]; };
+  const [n1, n2] = [nrm(a, b), nrm(b, c)];
+  const k = d / (1 + n1[0] * n2[0] + n1[1] * n2[1]);
+  return [b[0] + (n1[0] + n2[0]) * k, b[1] + (n1[1] + n2[1]) * k];
+});
+const rrect = (x0, x1, y0, y1, r, m = 5) => [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]].flatMap(([x, y, a]) =>
+  seq(m + 1, i => { const t = ((a + (i / m) * 90) * Math.PI) / 180; return [x + r * Math.cos(t), y + r * Math.sin(t)]; }));
+const ringAt = (x, y, r, m = 64, a0 = 0, a1 = 360) => seq(a1 - a0 === 360 ? m : m + 1, i => { const t = ((a0 + ((a1 - a0) * i) / m) * Math.PI) / 180; return [x + r * Math.cos(t), y + r * Math.sin(t)]; });
+const mirror = p => p.map(([x, y]) => [-x, y]).reverse();
+/** A recess in a ceiling: a blue line along its edge and light on what is above. Its top is at height top. */
+function glowing(reg, hole, z, k, thick, top) {
+  if (top > z + thick) {
+    add(`${reg}_niche`, "white", poly(inset(hole, -0.22), z + thick - 0.002, top + 0.03, [inset(hole, -0.2)]));
+    add(`${reg}_nichetop`, "white", poly(inset(hole, -0.21), top, top + 0.03));
+  }
+  else add(`${reg}_nichetop`, "white", poly(inset(hole, -0.03), top, top + 0.03));
+  add(`${reg}_led`, "led", poly(hole, z + 0.03, z + 0.062, [inset(hole, 0.03)]));
+  const p = inset(hole, 0.07);
+  // short sides of a curve are gathered into longer ones
+  let from = p[0];
+  let run = 0;
+  p.forEach((q, i) => {
+    const to = p[(i + 1) % p.length];
+    run += Math.hypot(to[0] - q[0], to[1] - q[1]);
+    if (run > 0.7 || i === p.length - 1) {
+      INFO.leds.push([...from, ...to, z + 0.09, k].map(v => +v.toFixed(3)));
+      from = to;
+      run = 0;
+    }
+  });
+}
+function lamp(reg, x, y, z, w, h, power, r = 0.12) {
+  add(`${reg}_rim`, "white", poly(rrect(x - w / 2 - 0.03, x + w / 2 + 0.03, y - h / 2 - 0.03, y + h / 2 + 0.03, r + 0.02), z - 0.03, z + 0.001));
+  add(`${reg}_lamp`, "lamp", poly(rrect(x - w / 2, x + w / 2, y - h / 2, y + h / 2, r), z - 0.045, z - 0.02));
+  INFO.lamps.push([x, y, z - 0.06, w, h, power]);
+}
+function spot(reg, x, y, z, power = 30) {
+  add(`${reg}_spot`, "lamp", cyl(0.05, 0.012, x, y, z - 0.012, 16));
+  add(`${reg}_spotrim`, "steel", move("pipe(0.07,0.052,0.014, segs=16)", x, y, z - 0.006));
+  INFO.spots.push([x, y, z - 0.06, power].map(v => +v.toFixed(3)));
+}
+// cornice: slope between a wall and a ceiling
+const cornice = (w, u0, u1, z, k = 0.12) => {
+  const [way, p] = WALL[w];
+  const s = way[1] === "+" ? 1 : -1;
+  const pts = [[p, z + 0.001], [p, z - k], [p + s * 0.02, z - k], [p + s * (k - 0.02), z - 0.03], [p + s * k, z - 0.03], [p + s * k, z + 0.001]];
+  const ccw = s > 0 ? [...pts].reverse() : pts;
+  // (p, z) drawn flat, then stood along the wall
+  const flat = k => poly(k, 0, u1 - u0);
+  return alongX(w) ? `(${flat(s > 0 ? pts : [...pts].reverse())} | rot(90,0,90) | move(${n(u0)},0,0))` : `(${flat(s > 0 ? pts : ccw.reverse())} | rot(90,0,0) | move(0,${n(u1)},0))`;
+};
 
 // ---------------------------------------------------------------- floors
-add("h_floor", "floor", box(16, D, 0.1, 0, D / 2, -0.05));
-{
-  const ring = (w, h, t, cy) => [
-    ...both(s => box(w, t, 0.006, 0, cy + (s * (h - t)) / 2, 0.001)),
-    ...both(s => box(t, h - 2 * t, 0.006, (s * (w - t)) / 2, cy, 0.001))
-  ];
-  add("h_inlay", "emperador", ring(8.2, 7.8, 0.34, 7.9));
-  add("h_inlay", "honey", ring(7.3, 6.9, 0.12, 7.9));
-  add("h_rose", "emperador", move("pipe(2.1,1.86,0.006, segs=96)", 0, 7.9, 0.001));
-  const star = (a, b, k) => seq(16, i => [(i % 2 ? b : a) * Math.cos((Math.PI * (i + k)) / 8), (i % 2 ? b : a) * Math.sin((Math.PI * (i + k)) / 8)]);
-  add("h_rose", "honey", move("pipe(1.79,1.7,0.006, segs=96)", 0, 7.9, 0.001), move(poly(star(1.62, 0.9, 0), -0.002, 0.004), 0, 7.9, 0));
-  add("h_star", "emperador", move(poly(star(0.82, 0.46, 0), -0.002, 0.006), 0, 7.9, 0));
-}
-add("h_mat", "carpet", box(5.2, 1.7, 0.02, 0, 1.15, 0.01));
+const line = (x0, x1, y0, y1, z = 0) => span(x0, x1, y0, y1, z - 0.004, z + 0.003);
+const outline = (x0, x1, y0, y1, t, z = 0) => [line(x0, x1, y0, y0 + t, z), line(x0, x1, y1 - t, y1, z), line(x0, x0 + t, y0 + t, y1 - t, z), line(x1 - t, x1, y0 + t, y1 - t, z)];
+add("h_floor", "tile", box(16, D, 0.1, 0, D / 2, -0.05));
+add("h_line", "ochre", both(s => span(s * 4.95 - 0.47, s * 4.95 + 0.47, 0.35, YB, -0.004, 0.003)), line(-4.48, 4.48, 3.7, 4.26));
+[[3.3, 5.1, 11.6], [2.9, 5.5, 11.2]].forEach(([x, a, b]) => add("h_line", "umber", outline(-x, x, a, b, 0.075)));
+both(s => add("h_line", "umber", [[5.75, 7.7, 4.7, 11.7], [6.02, 7.43, 4.97, 11.43]].flatMap(([a, b, c, d]) => outline(Math.min(s * a, s * b), Math.max(s * a, s * b), c, d, 0.06))));
+add("h_mat", "carpet", box(4.6, 1.5, 0.018, 0, 1.05, 0.009));
 
 const deck = [[-8, 0], [8, 0], [8, D], [XE, D], [XE, YB], [4.5, YB], [4.5, 3.6], [-4.5, 3.6], [-4.5, YB], [-XE, YB], [-XE, D], [-8, D]];
-add("h_slab", "white", poly(deck, 3.75, 4.16));
-add("h_floor2", "floor", poly(deck, 4.16, F));
-const mid = (YB + 3.6) / 2;
-[[0.05, 4.1], [0.03, 3.8]].forEach(([t, z]) =>
-  add("h_fascia", "gold", both(s => box(0.02, YB - 3.6, t, s * 4.49, mid, z)), box(9, 0.02, t, 0, 3.61, z))
-);
-add("h_fascia", "led", both(s => box(0.03, YB - 3.7, 0.02, s * 4.62, mid, 3.745)), box(9.2, 0.03, 0.02, 0, 3.48, 3.745));
-// downlights under the gallery and the soffit
-const spots = [];
-both(s => seq(8, i => spots.push([s * 6.5, 4.6 + i * 1.65, 3.75])));
-seq(7, i => spots.push([-6 + i * 2, 1.8, 3.75]));
-both(s => seq(8, i => spots.push([s * 6.4, 4.6 + i * 1.65, 8.3])));
-seq(7, i => spots.push([-6 + i * 2, 1.7, 8.3]));
-seq(5, i => spots.push([-5 + i * 2.5, 18.2, 8.3]));
-add("h_spot", "lamp", spots.map(([x, y, z]) => cyl(0.055, 0.012, x, y, z - 0.01, 20)));
-add("h_spot", "gold", spots.map(([x, y, z]) => move("pipe(0.075,0.057,0.018, segs=14)", x, y, z - 0.008)));
+// recesses under the gallery
+const LOW = [...both(s => [[4.65, 7.45], [8.75, 11.6], [12.9, 15.8]].map(([a, b]) => rrect(Math.min(s * 5.65, s * 7.3), Math.max(s * 5.65, s * 7.3), a, b, 0.22))).flat(), ...[[-6.7, -3.3], [-1.9, 1.9], [3.3, 6.7]].map(([a, b]) => rrect(a, b, 0.95, 2.75, 0.22))];
+add("h_slab", "white", poly(deck, G, G + 0.15, LOW));
+add("h_edge", "white", both(s => span(s * 4.55 - 0.05, s * 4.55 + 0.05, 3.5, YB, G + 0.14, 4.17)), span(-4.6, 4.6, 3.5, 3.6, G + 0.14, 4.17), both(s => span(Math.min(s * 4.5, s * (XE + 0.1)), Math.max(s * 4.5, s * (XE + 0.1)), YB - 0.1, YB, G + 0.14, 4.17)));
+LOW.forEach(p => glowing("h", p, G, 0.8, 0.15, G + 0.15));
+both(s => [6.05, 10.17, 14.35].forEach(y => lamp("h", s * 6.475, y, G + 0.15, 0.6, 0.6, 62)));
+[-5, 0, 5].forEach(x => lamp("h", x, 1.85, G + 0.15, 0.6, 0.6, 62));
+both(s => [4.15, 8.1, 12.25, 16.45].forEach(y => both(k => spot("h", s * 6.475 + k * 0.55, y, G, 22))));
+both(s => [0.45, 3.2].forEach(y => [2.6, 7.4].forEach(x => spot("h", s * x, y, G, 22))));
+add("h_floor2", "tile", poly(deck, 4.16, F));
+add("h_line2", "ochre", both(s => span(s * 4.95 - 0.38, s * 4.95 + 0.38, 3.6, YB, F - 0.004, F + 0.003)), line(-5.33, 5.33, 2.95, 3.55, F));
+// edge of the gallery: sand fields in white frames
+["GL", "GR"].forEach(w => seq(4, i => panel("h", w, 3.78 + i * 3.32, 3.78 + i * 3.32 + 3.2, G + 0.04, F - 0.04, { prof: THIN })));
+seq(3, i => panel("h", "GF", -4.42 + i * 2.98, -4.42 + i * 2.98 + 2.88, G + 0.04, F - 0.04, { prof: THIN }));
 
 // ---------------------------------------------------------------- shell
 const FW = [-5.5, -2.75, 0, 2.75, 5.5]; // tall windows over the entrance
-add("h_front", "stucco", cut(span(-8.3, 8.3, -0.3, 0, -0.1, 8.9), [
-  span(-2.7, 2.7, -1, 1, -0.05, 3.1), ...both(s => span(s * 6 - 0.85, s * 6 + 0.85, -1, 1, 0.8, 3.1)),
-  ...FW.map(x => span(x - 0.95, x + 0.95, -1, 1, 4.65, 8.05))
-]));
-add("h_right", "stucco", cut(span(8, 8.3, 0, D, -0.1, 8.9), [span(7, 9, 8.9, 12.1, F, 7.5)]));
-add("h_left", "stucco", span(-8.3, -8, 0, D, -0.1, 8.9));
-add("h_back", "stucco", span(-8.3, 8.3, D, D + 0.3, -0.1, 8.9));
-add("h_under", "marble", both(s => span(Math.min(s * XE, s * 8), Math.max(s * XE, s * 8), YB, YB + 0.14, 0, 3.75)));
 
-add("h_ceiling", "white", span(-8, 8, 0, D, C, C + 0.2));
-add("h_soffit", "white", poly([[-8, 0], [8, 0], [8, D], [-8, D]], 8.3, 8.45, [[[-4.3, 3.4], [4.3, 3.4], [4.3, 17], [-4.3, 17]]]));
-add("h_lip", "white", both(s => box(0.06, 13.6, 0.14, s * 4.27, 10.2, 8.44)), box(8.48, 0.06, 0.14, 0, 3.43, 8.44), box(8.48, 0.06, 0.14, 0, 16.97, 8.44));
-add("h_lip", "gold", both(s => box(0.02, 13.64, 0.04, s * 4.23, 10.2, 8.4)), box(8.44, 0.02, 0.04, 0, 3.47, 8.4), box(8.44, 0.02, 0.04, 0, 16.93, 8.4));
-add("h_cove", "led", both(s => box(0.05, 13.4, 0.03, s * 4.5, 10.2, 8.47)), box(8.6, 0.05, 0.03, 0, 3.2, 8.47), box(8.6, 0.05, 0.03, 0, 17.2, 8.47));
+// ---------------------------------------------------------------- top ceiling: circles of blue light
 {
-  const xs = [-2.9, 0, 2.9];
-  const ys = [4.72, 7.465, 10.2, 12.935, 15.68];
-  add("h_beam", "white", [-1.45, 1.45].map(x => box(0.2, 15, 0.15, x, 10.2, C - 0.07)), [6.1, 8.83, 11.57, 14.3].flatMap(y => [[-3.6, 4.1], [0, 2.7], [3.6, 4.1]].map(([x, w]) => box(w, 0.2, 0.15, x, y, C - 0.07))));
-  add("h_coffer", "gold", xs.flatMap(x => ys.flatMap(y => [
-    ...both(s => box(2.3, 0.025, 0.02, x, y + s * 0.95, C - 0.01)), ...both(s => box(0.025, 1.875, 0.02, x + s * 1.137, y, C - 0.01))
-  ])));
+  const CY = 7.9;
+  const big = ringAt(0, CY, 3.55, 72);
+  const mid = ringAt(0, 14.75, 1.7, 48);
+  const half = [...ringAt(4.2, 14.75, 1.45, 24, 90, 270)];
+  const L = [[3.05, 4.0], [4.2, 4.0], [4.2, 5.15], [3.86, 5.15], [3.86, 4.34], [3.05, 4.34]];
+  const L2 = L.map(([x, y]) => [x, 2 * CY - y]).reverse();
+  const long = [[4.7, 9.0], [10.7, 15.6]].map(([a, b]) => rrect(5.75, 7.2, a, b, 0.22));
+  const holes = [big, mid, half, mirror(half), L, mirror(L), L2, mirror(L2), ...long, ...long.map(mirror)];
+  add("h_soffit", "white", poly([[-8, 0], [8, 0], [8, D], [-8, D]], S, S + 0.14, holes));
+  holes.forEach(p => glowing("h", p, S, p === big ? 1.3 : 0.8, 0.14, C));
+  // the round plate in the middle, lit from behind
+  add("h_plate", "white", cyl(2.15, 0.08, 0, CY, C - 0.3, 72));
+  add("h_led", "led", move("pipe(2.2,2.15,0.03, segs=72)", 0, CY, C - 0.25));
+  ringAt(0, CY, 2.0, 12).forEach((p, i, a) => INFO.leds.push([...p, ...a[(i + 1) % 12], C - 0.18, 1].map(v => +v.toFixed(3))));
+  add("h_rim", "white", move("pipe(0.62,0.55,0.05, segs=48)", 0, CY, C - 0.32));
+  add("h_lamp", "lamp", cyl(0.55, 0.03, 0, CY, C - 0.34, 48), cyl(0.36, 0.03, 0, 14.75, C - 0.04, 40), both(s => cyl(0.24, 0.03, s * 3.6, 14.75, C - 0.04, 32)));
+  INFO.lamps.push([0, CY, C - 0.38, 1.0, 1.0, 330], [0, 14.75, C - 0.06, 0.6, 0.6, 130], [3.6, 14.75, C - 0.06, 0.4, 0.4, 60], [-3.6, 14.75, C - 0.06, 0.4, 0.4, 60]);
+  both(s => [6.85, 13.15].forEach(y => lamp("h", s * 6.475, y, C, 0.6, 0.6, 70)));
+  // sand bands between the recesses, with small spotlights
+  add("h_band", "sand", move("pipe(4.02,3.68,0.006, segs=72)", 0, CY, S + 0.001), span(-4.35, 4.35, 12.35, 12.78, S - 0.002, S + 0.004), span(-4.35, 4.35, 16.72, 17.15, S - 0.002, S + 0.004), both(s => span(s * 4.95 - 0.3, s * 4.95 + 0.3, 0.3, D - 0.3, S - 0.002, S + 0.004)));
+  ringAt(0, CY, 3.85, 16, 11.25, 371.25).forEach(([x, y]) => spot("h", x, y, S - 0.002, 30));
+  [-3.6, -1.8, 0, 1.8, 3.6].forEach(x => { spot("h", x, 12.56, S - 0.002, 34); spot("h", x, 16.93, S - 0.002, 34); });
+  both(s => [2.0, 6.05, 10.2, 14.3, 18.3].forEach(y => spot("h", s * 4.95, y, S - 0.002, 30)));
+  both(s => [1.6, 9.85, 17.6].forEach(y => spot("h", s * 6.6, y, S, 30)));
+  [-2.2, 2.2].forEach(x => { spot("h", x, 1.7, S, 34); spot("h", x, 18.4, S, 46); });
 }
 
 // ---------------------------------------------------------------- columns
-const colY = [3.98, 8.1, 12.25, 16.4];
-[[0, 3.75], [F, 4.1]].forEach(([z, h]) =>
+const square = r => [[-r, -r], [r, -r], [r, r], [-r, r]];
+[[0, G], [F, S - F]].forEach(([z, h]) =>
   both(s =>
-    colY.forEach(y => {
-      const at = p => move(p, s * 4.95, y, z);
-      add("h_column", "marble", at(lathe([[0, 0.2], [0.285, 0.2], [0.285, 1.2], [0.265, h - 0.42], [0, h - 0.42]], 48)));
-      add("h_column", "gold", at(lathe([[0, 0], [0.38, 0], [0.38, 0.09], [0.345, 0.11], [0.345, 0.15], [0.305, 0.2], [0, 0.2]], 40)));
-      add("h_column", "gold", at(lathe([[0, h - 0.42], [0.28, h - 0.42], [0.28, h - 0.37], [0.267, h - 0.35], [0.272, h - 0.2], [0.35, h - 0.1], [0.35, h - 0.07], [0, h - 0.07]], 40)));
-      add("h_abacus", "white", box(0.78, 0.78, 0.07, s * 4.95, y, z + h - 0.035));
+    [3.98, 8.1, 12.25, 16.4].forEach(y => {
+      const lv = [[0, 0.37], [0.17, 0.37], [0.205, 0.335], [0.92, 0.335], [0.955, 0.37], [1.0, 0.37], [1.055, 0.315], [h - 0.36, 0.315], [h - 0.32, 0.355], [h - 0.25, 0.355], [h - 0.2, 0.405], [h, 0.405]];
+      add("h_col", "white", move(loft(lv.map(([a, r]) => [a, square(r)])), s * 4.95, y, z));
+      seq(4, k => {
+        const put = (solid, o) => `(${solid} | rot(90,0,0) | move(0,${n(-o)},0) | rot(0,0,${k * 90}) | move(${n(s * 4.95)},${n(y)},${n(z)}))`;
+        add("h_colfr", "white", put(swept(THIN, 0.5, 0.56, 0, 0.56), 0.335), put(swept(THIN, 0.48, h - 1.62, 0, 1.16 + (h - 1.62) / 2), 0.315));
+        add("h_colfield", "sand", put(box(0.38, 0.44, 0.012, 0, 0.56, 0.006), 0.335), put(box(0.36, h - 1.74, 0.012, 0, 1.16 + (h - 1.62) / 2, 0.006), 0.315));
+      });
     })
   )
 );
 
-// ---------------------------------------------------------------- staircase
+// ---------------------------------------------------------------- staircase: grey granite
+const FRONT = []; // white walls in front of the side flights
 {
-  const y0 = YS + RUN / 2;
-  add("h_riser", "marble", box(4.9, RUN, R - 0.04, 0, y0, (R - 0.04) / 2), both(s => cyl(RUN / 2, R - 0.04, s * 2.45, y0, 0)));
-  add("h_tread", "marble", box(4.9, RUN + 0.05, 0.04, 0, y0, R - 0.02), both(s => cyl(RUN / 2 + 0.025, 0.04, s * 2.45, y0, R - 0.04)));
-  for (let i = 1; i < STEPS; i++) {
+  for (let i = 0; i < STEPS; i++) {
     const y = YS + i * RUN;
-    add("h_riser", "marble", span(-2.2, 2.2, y, i === 12 ? D : y + RUN + 0.01, i * R - 0.04, (i + 1) * R - 0.04));
-    add("h_tread", "marble", span(-2.2, 2.2, y - 0.03, i === 12 ? D : y + RUN, (i + 1) * R - 0.04, (i + 1) * R));
-    add("h_step", "led", box(4.2, 0.012, 0.012, 0, y - 0.008, (i + 1) * R - 0.047));
+    const end = i === STEPS - 1 ? D : y + RUN + 0.02;
+    add("h_step", "granite", span(-2.2, 2.2, y, end, Math.max(0, i * R - 0.05), (i + 1) * R - 0.03), span(-2.2, 2.2, y - 0.022, end - 0.0, (i + 1) * R - 0.03, (i + 1) * R));
   }
-  // the closed sides of the flight
-  add("h_string", "marble", both(s => span(Math.min(s * 2.2, s * 2.24), Math.max(s * 2.2, s * 2.24), YS + RUN, YB, 0, R - 0.02)));
-  for (let i = 1; i < STEPS; i++) add("h_core", "marble", span(-2.19, 2.19, YS + i * RUN + 0.02, YB + 0.1, Math.max(0, (i - 1) * R - 0.05), i * R - 0.041));
   both(s => {
     const sx = (a, b, ...rest) => span(Math.min(s * a, s * b), Math.max(s * a, s * b), ...rest);
-    add("h_side", "marble", sx(2.2, XE, YB, D, 0, 2.06));
     for (let i = 0; i < 12; i++) {
       const x = 2.2 + i * RUN;
       const z = 2.1 + i * R;
-      add("h_side", "marble", sx(x, XE, YB, D, z - 0.04, z + R - 0.04));
-      add("h_tread2", "marble", sx(x - 0.03, x + RUN, YB, D, z + R - 0.04, z + R));
-      add("h_step", "led", box(0.012, D - YB - 0.3, 0.012, s * (x - 0.008), (YB + D) / 2, z + R - 0.047));
+      // the ends of the steps stand a little in front of the white wall under them
+      add("h_step", "granite", sx(x, x + RUN + 0.02, YB - 0.012, D, z - 0.05, z + R - 0.03), sx(x - 0.022, x + RUN, YB - 0.022, D, z + R - 0.03, z + R));
     }
+    // white strings: beside the main flight and in front of the side one
+    const side = [[YS - 0.03, 0], [YB + 0.02, 0], [YB + 0.02, 2.17], [YL + 0.02, 2.17], [YS - 0.03, R + 0.12]];
+    add("h_string", "white", `(${poly(side, 0, 0.1)} | rot(90,0,90) | move(${n(s > 0 ? 2.2 : -2.3)},0,0))`);
+    const front = [[2.2, 0], [8, 0], [8, G + 0.02], [XE + 0.04, G + 0.02], [XE + 0.04, F + 0.05], [XE - RUN, F + 0.05], [2.2, 2.1 + R + 0.05]].map(([x, z]) => [s * x, z]);
+    FRONT.push(s > 0 ? front : [...front].reverse());
   });
 }
 
-// ---------------------------------------------------------------- railings
+// ---------------------------------------------------------------- stainless rails
 {
-  const up = F + 1.02;
+  const T = 0.011;
+  let k = 0;
+  /** A rail between two floor points: handrail, three tubes under it, posts. */
+  const rail = (a, b, posts, endPost = true) => {
+    const up = (p, h) => [p[0], p[1], p[2] + h];
+    const mix = t => a.map((v, i) => v + (b[i] - v) * t);
+    add(`h_rail${k++}`, "steel", rod(up(a, 0.98), up(b, 0.98), 0.026), [0.24, 0.47, 0.7].map(h => rod(up(a, h), up(b, h), T)));
+    seq(posts + (endPost ? 1 : 0), i => add("h_post", "steel", cyl(0.021, 0.97, ...mix(i / posts), 14), cyl(0.045, 0.012, ...mix(i / posts), 18)));
+  };
   both(s => {
-    add("h_rail", "gold",
-      rod([s * 2.1, YS + 0.1, R + 0.95], [s * 2.1, YL + 0.16, 3.05]), rod([s * 2.1, YL + 0.13, 3.05], [s * 2.1, YB + 0.09, 3.05]),
-      rod([s * 2.1, YB + 0.09, 3.05], [s * XE, YB + 0.09, F + 0.95]), rod([s * 4.6, 3.66, up], [s * 4.6, YB - 0.06, up]),
-      rod([s * 4.58, YB - 0.06, up], [s * XE, YB - 0.06, up]));
-    add("h_shoe", "gold", box(0.05, YB - 3.72, 0.07, s * 4.6, mid, F + 0.035), box(XE - 4.6, 0.05, 0.07, (s * (XE + 4.6)) / 2, YB - 0.06, F + 0.035));
-    seq(5, k => add("h_post", "gold", cyl(0.019, 0.95, s * 2.1, YS + 0.16 + k * 3 * RUN, Math.min(13, 1 + k * 3) * R, 14)));
-    seq(4, k => add("h_post", "gold", cyl(0.019, 0.95, s * (2.36 + k * 3 * RUN), YB + 0.09, 2.1 + (1 + k * 3) * R, 14)));
-    add("h_newel", "gold", move(lathe([[0, 0], [0.075, 0], [0.075, 0.05], [0.045, 0.08], [0.04, 0.9], [0.06, 0.94], [0.06, 0.97], [0.035, 1], [0.075, 1.07], [0.075, 1.11], [0.03, 1.17], [0, 1.17]], 28), s * 2.1, YS + 0.12, R));
-    const side = `(${poly([[YS + 0.24, R + 0.14], [YL, 2.19], [YL, 2.96], [YS + 0.24, R + 0.91]], -0.006, 0.006)} | rot(90,0,0) | rot(0,0,90))`;
-    const slope = [[2.24, 2.3], [XE - 0.06, F + 0.1], [XE - 0.06, F + 0.86], [2.24, 3.02]].map(([x, z]) => [s * x, z]);
-    add("h_guard", "glass", move(side, s * 2.1, 0, 0), move(`(${poly(s > 0 ? slope : slope.reverse(), -0.006, 0.006)} | rot(90,0,0))`, 0, YB + 0.09, 0));
-    seq(8, k => add("h_guard", "glass", box(0.012, 1.62, 0.9, s * 4.6, 4.52 + k * 1.655, F + 0.5)));
-    add("h_guard", "glass", box(XE - 4.7, 0.012, 0.9, (s * (XE + 4.62)) / 2, YB - 0.06, F + 0.5));
+    rail([s * 2.08, YS + 0.16, R], [s * 2.08, YL + 0.16, 2.1], 4, false);
+    rail([s * 2.08, YL + 0.16, 2.1], [s * 2.08, YB + 0.1, 2.1], 1);
+    rail([s * 2.08, YB + 0.1, 2.12], [s * (XE + 0.05), YB + 0.1, F], 4);
+    rail([s * 4.6, 3.7, F], [s * 4.6, YB - 0.02, F], 10);
+    rail([s * 4.6, YB - 0.02, F], [s * (XE + 0.05), YB - 0.02, F], 1);
   });
-  add("h_rail", "gold", rod([-4.62, 3.68, up], [4.62, 3.68, up]));
-  add("h_shoe", "gold", box(9.2, 0.05, 0.07, 0, 3.68, F + 0.035));
-  seq(5, k => add("h_guard", "glass", box(1.8, 0.012, 0.9, (k - 2) * 1.83, 3.68, F + 0.5)));
+  rail([-4.6, 3.7, F], [4.6, 3.7, F], 7);
 }
 
 // ---------------------------------------------------------------- doors
-function door(region, w, u, z, width = 1.7, height = 2.5) {
-  add(`${region}_door`, "bronze", both(s => wbox(w, 0.07, 0.12, height + 0.07, u + s * (width / 2 + 0.035), 0.06, z + (height + 0.07) / 2)), wbox(w, width, 0.12, 0.07, u, 0.06, z + height + 0.035));
-  both(s => {
-    const c = u + (s * width) / 4;
-    add(`${region}_door`, "walnut", wbox(w, width / 2 - 0.006, 0.06, height - 0.012, c, 0.03, z + height / 2));
-    add(`${region}_door`, "gold", [0.34, 2.1].map(v => wbox(w, width / 2 - 0.05, 0.004, 0.014, c, 0.061, z + v)));
-    const h = u + s * 0.09;
-    add(`${region}_handle`, "gold", rod(wpt(w, h, 0.12, z + 0.75), wpt(w, h, 0.12, z + 1.75), 0.013), [0.85, 1.65].map(v => rod(wpt(w, h, 0.05, z + v), wpt(w, h, 0.12, z + v), 0.009)));
-  });
+function door(reg, w, u, z, width = 1.4) {
+  const h = 2.15;
+  const top = h + 0.42;
+  const c = 0.11;
+  hide(w, u - width / 2 - 0.04, u + width / 2 + 0.04, z + 0.002, z + top + 0.04);
+  add(`${reg}_casing`, "oak", both(s => wbox(w, c, 0.06, top + c, u + s * (width / 2 + c / 2), 0.03, z + (top + c) / 2)), wbox(w, width, 0.06, c, u, 0.03, z + top + c / 2), wbox(w, width, 0.05, 0.07, u, 0.025, z + h + 0.035));
+  art(reg, "door", w, width, h, u, z + h / 2, 0.012, 0.024);
+  add(`${reg}_pane`, "pane", wbox(w, width, 0.012, top - h - 0.07, u, 0.008, z + h + 0.07 + (top - h - 0.07) / 2));
+  add(`${reg}_casing`, "oak", wbox(w, 0.035, 0.03, top - h - 0.07, u + width * 0.157, 0.018, z + h + 0.07 + (top - h - 0.07) / 2));
 }
-const sconce = (region, w, u, z, h = 1.1) => {
-  add(`${region}_sconce`, "gold", wbox(w, 0.1, 0.03, h + 0.12, u, 0.015, z));
-  add(`${region}_sconce`, "lamp", wbox(w, 0.036, 0.034, h, u, 0.045, z));
-};
 
-// ---------------------------------------------------------------- ground floor walls
+// ---------------------------------------------------------------- walls of the ground floor
 ["L", "R"].forEach(w => {
   door("h", w, 2.35, 0);
   door("h", w, 14.1, 0);
-  // marble slabs with gold strips between them
-  [[0.02, 1.42], [3.28, 4.5], [11.9, 13.17], [15.03, 17.08]].forEach(([a, b]) => {
-    add("h_clad", "marble", wbox(w, b - a, 0.03, 3.6, (a + b) / 2, 0.015, 1.8));
-    [a + 0.01, b - 0.01].forEach(u => add("h_clad", "gold", wbox(w, 0.02, 0.045, 3.6, u, 0.0225, 1.8)));
+  (w === "L" ? [[0.25, 1.4], [3.35, 4.65], [11.75, 13.1], [15.1, 16.95]] : [[0.25, 1.4], [3.35, 6.35], [6.6, 9.6], [9.85, 13.1], [15.1, 16.95]]).forEach(([a, b]) => {
+    panel("h", w, a, b, 0.2, 0.86, { prof: THIN });
+    panel("h", w, a, b, 0.98, 3.5);
   });
-  add("h_over", "marble", [2.35, 14.1].map(u => wbox(w, 1.84, 0.03, 3.6 - 2.57, u, 0.015, 2.57 + (3.6 - 2.57) / 2)));
-  add("h_skirt", "bronze", [[0.02, 1.42], [3.28, 4.5], [11.9, 13.17], [15.03, 17.08]].map(([a, b]) => wbox(w, b - a, 0.05, 0.1, (a + b) / 2, 0.025, 0.05)));
+  [2.35, 14.1].forEach(u => panel("h", w, u - 0.8, u + 0.8, 2.82, 3.5, { prof: THIN }));
+  add("h_cornice", "white", cornice(w, 0, YB, G));
+  add("h_skirt", "ochre", [[0, 1.54], [3.16, 13.29], [14.91, YB]].map(([a, b]) => wbox(w, b - a, 0.018, 0.1, (a + b) / 2, 0.009, 0.05)));
 });
-// the award cabinet
+// the case with the awards of the gymnasium: dark frame, white back, glass shelves, a sign with gold letters
 {
-  const [a, b] = [4.5, 11.9];
-  const u = (a + b) / 2;
-  const len = b - a;
-  const d = 0.46;
-  add("h_case", "caseback", wbox("L", len, 0.02, 3.6, u, 0.01, 1.8));
-  add("h_case", "walnut", wbox("L", len, d, 0.45, u, d / 2, 0.225), wbox("L", len, d, 0.5, u, d / 2, 3.35), seq(7, i => wbox("L", 0.06, d, 2.65, a + 0.03 + (i * (len - 0.06)) / 6, d / 2, 1.775)));
-  add("h_case", "gold", wbox("L", len, 0.012, 0.014, u, d + 0.012, 3.095), wbox("L", len, 0.012, 0.014, u, d + 0.012, 0.455));
-  add("h_case", "led", seq(6, i => wbox("L", len / 6 - 0.16, 0.025, 0.014, a + 0.03 + ((i + 0.5) * (len - 0.06)) / 6, 0.06, 3.09)));
-  add("h_shelf", "glass", [1.0, 1.55, 2.1, 2.62].map(z => wbox("L", len - 0.1, d - 0.08, 0.012, u, d / 2, z)));
-  add("h_front", "glass", wbox("L", len, 0.01, 2.62, u, d - 0.01, 1.78));
+  const [a, b] = [4.9, 11.5];
+  const [u, len, d] = [(a + b) / 2, b - a, 0.42];
+  hide("L", a + 0.02, b - 0.02, 0.002, 3.4);
+  add("h_caseback", "white", wbox("L", len - 0.1, 0.02, 2.4, u, 0.01, 1.65));
+  add("h_case", "wenge", wbox("L", len, d, 0.45, u, d / 2, 0.225), wbox("L", len, d + 0.03, 0.56, u, (d + 0.03) / 2, 3.14), seq(7, i => wbox("L", 0.06, d, 2.41, a + 0.03 + (i * (len - 0.06)) / 6, d / 2, 1.655)));
+  add("h_shelf", "glass", [0.96, 1.45, 1.94, 2.42].map(z => wbox("L", len - 0.1, d - 0.08, 0.012, u, d / 2, z)), wbox("L", len - 0.08, 0.01, 2.4, u, d - 0.012, 1.655));
+  add("h_clip", "steel", seq(6, i => [0.62, 1.2, 1.7, 2.2, 2.68].flatMap(z => both(k => (([x, y]) => `cyl(0.016,0.012, segs=12, axis=x, at=${pt(x, y, z)})`)(at("L", a + 0.03 + ((i + 0.5) * (len - 0.06)) / 6 + k * 0.46, d)))))
+  );
 }
-// the photo wall opposite: fluted walnut
-{
-  const [a, b] = [4.5, 11.9];
-  add("h_panel", "fluted", wbox("R", b - a, 0.05, 3.6, (a + b) / 2, 0.025, 1.8));
-  add("h_panel", "gold", [a, b].map(u => wbox("R", 0.02, 0.06, 3.6, u, 0.03, 1.8)));
-  [5.95, 8.2, 10.45].forEach((u, i) => {
-    add("h_picture", "gold", frame("R", 1.9, 1.35, u, 1.95, 0.035, 0.09));
-    add("h_picture", "led", both(s => wbox("R", 0.012, 0.012, 1.2, u + s * 0.93, 0.056, 1.95)));
-    add(`h_photo${i + 1}`, "seal", wbox("R", 1.83, 0.02, 1.28, u, 0.075, 1.95));
-  });
-}
-// ---------------------------------------------------------------- second floor walls of the hall
+art("h", "suzani2", "L", 0.6, 1.667, 4.0, 2.24);
+art("h", "suzani1", "L", 0.6, 1.667, 12.42, 2.24);
+art("h", "suzani1", "L", 0.7, 1.944, 16.02, 2.24);
+art("h", "stand3", "R", 2.3, 1.346, 4.85, 2.25);
+[7.5, 8.7].forEach((u, i) => art("h", `suzani${2 - i}`, "R", 0.72, 2.0, u, 2.24));
+art("h", "stand1", "R", 2.3, 1.346, 11.47, 2.25);
+art("h", "suzani2", "R", 0.7, 1.944, 16.02, 2.24);
+// under the side flights: a door on the left, an emblem on the right
+door("h", "U", -5.0, 0);
+panel("h", "U", -7.8, -6.05, 0.98, 3.4);
+panel("h", "U", -7.8, -6.05, 0.2, 0.86, { prof: THIN });
+panel("h", "U", 4.35, 7.65, 0.98, 3.2);
+panel("h", "U", 4.35, 7.65, 0.2, 0.86, { prof: THIN });
+disc("h", "disc2", "U", 0.8, 6.0, 2.09);
+
+// ---------------------------------------------------------------- walls of the second floor
 ["L", "R"].forEach(w => {
-  door("h", w, 5.4, F);
-  door("h", w, 15.4, F);
-  if (w === "L") {
-    door("h", w, 10.5, F, 2.6, 2.9);
-  }
-  [[0.35, 4.1], [6.7, 8.6], [12.4, 14.1], [16.7, 19.1]].forEach(([a, b]) => {
-    add("h_mould", "white", frame(w, b - a, 2.4, (a + b) / 2, F + 2.3), frame(w, b - a, 0.62, (a + b) / 2, F + 0.55));
-    if (b - a > 1.8) sconce("h", w, (a + b) / 2, F + 2.3);
-  });
-  add("h_skirt2", "bronze", [[0, 4.48], [6.32, 8.8], [12.2, 14.48], [16.32, D]].map(([a, b]) => wbox(w, b - a, 0.02, 0.12, (a + b) / 2, 0.01, F + 0.06)));
-});
-// portal of the corridor
-add("h_portal", "marble", both(s => span(7.96, 8.34, 10.5 + s * 1.6 - (s > 0 ? 0.12 : 0), 10.5 + s * 1.6 + (s < 0 ? 0.12 : 0), F, 7.5)), span(7.96, 8.34, 9.02, 11.98, 7.36, 7.5));
-add("h_portal", "gold", both(s => box(0.02, 0.02, 3.16, 7.95, 10.5 + s * 1.47, F + 1.58)), box(0.02, 2.96, 0.02, 7.95, 10.5, 7.35));
-
-// ---------------------------------------------------------------- front wall: glazing
-{
-  const y = -0.12;
-  const sash = (x0, x1, z0, z1, cols, rows) => {
-    const t = 0.055;
-    add("h_window", "bronze", [z0 + t / 2, z1 - t / 2].map(z => box(x1 - x0, 0.08, t, (x0 + x1) / 2, y, z)), seq(cols + 1, i => box(t, 0.08, z1 - z0 - 2 * t, x0 + t / 2 + (i * (x1 - x0 - t)) / cols, y, (z0 + z1) / 2)));
-    rows.forEach(z => seq(cols, i => add("h_window", "bronze", box((x1 - x0 - t) / cols - t, 0.06, 0.04, x0 + t / 2 + ((i + 0.5) * (x1 - x0 - t)) / cols, y, z))));
-    add("h_pane", "glass", box(x1 - x0 - 0.02, 0.012, z1 - z0 - 0.02, (x0 + x1) / 2, y - 0.01, (z0 + z1) / 2));
-  };
-  sash(-2.7, 2.7, 0, 3.1, 4, [2.45]);
-  both(s => sash(s * 6 - 0.85, s * 6 + 0.85, 0.8, 3.1, 2, [2.45]));
-  FW.forEach(x => sash(x - 0.95, x + 0.95, 4.65, 8.05, 2, [7.1]));
-  add("h_entry", "gold", [-1.35, 1.35].flatMap(x => both(s => rod([x + s * 0.12 - (x > 0 ? 0 : 0), 0.05, 0.7], [x + s * 0.12, 0.05, 1.7], 0.015))));
-  add("h_reveal", "marble", FW.map(x => box(2.06, 0.2, 0.04, x, 0.06, 4.63)), both(s => box(1.84, 0.2, 0.04, s * 6, 0.06, 0.78)));
-  add("h_case2", "white", FW.flatMap(x => frame("FR", 2.2, 3.7, x, 6.35, 0.12, 0.04)), both(s => frame("FR", 2, 2.6, s * 6, 1.95, 0.12, 0.04)));
-  // sheer curtains gathered at the sides of the tall windows
-  FW.forEach(x => both(s => seq(5, i => add("h_curtain", "shade", cyl(0.045, 3.5, x + s * (0.84 + i * 0.055), 0.12 + (i % 2) * 0.03, 4.7, 10)))));
-  add("h_curtain", "gold", rod([-6.8, 0.13, 8.22], [6.8, 0.13, 8.22], 0.014));
-}
-
-// ---------------------------------------------------------------- back wall above the landing
-// fluted walnut, so the seal and the gold letters stand out
-add("h_feature", "fluted", wbox("B", 5.6, 0.06, 6.06, 0, 0.09, 5.2));
-add("h_feature", "gold", both(s => wbox("B", 0.03, 0.08, 6.06, s * 2.8, 0.09, 5.2)));
-add("h_halo", "led", both(s => wbox("B", 0.02, 0.02, 5.9, s * 2.72, 0.035, 5.2)));
-add("h_seal", "gold", `(torus(1.22,0.045, segs=96, rings=8) | rot(90,0,0) | move(0,${n(D - 0.17)},5.75))`, `(torus(1.42,0.012, segs=96, rings=6) | rot(90,0,0) | move(0,${n(D - 0.14)},5.75))`);
-add("h_sealhalo", "led", `(pipe(1.3,1.27,0.02, segs=96) | rot(90,0,0) | move(0,${n(D - 0.135)},5.75))`);
-add("h_sealdisc", "seal", `(cyl(1.19,0.04, segs=96, axis=y, at=${pt(0, D - 0.14, 5.75)}))`);
-both(s => {
-  add("h_lattice", "lattice", wbox("B", 1.5, 0.03, 3.1, s * 4.35, 0.045, 6.5));
-  add("h_lattice", "gold", frame("B", 1.6, 3.2, s * 4.35, 6.5, 0.05, 0.08));
-  add("h_mould", "white", frame("B", 1.7, 3.2, s * 6.75, 6.5));
-  // the wall below the side flights
-  add("h_apron", "gold", span(Math.min(s * 2.4, s * 7.8), Math.max(s * 2.4, s * 7.8), YB - 0.012, YB, 1.96, 1.98));
-});
-
-// ---------------------------------------------------------------- chandelier: three light rings
-[[2.05, 6.95, 4, 0], [1.5, 6.35, -7, 5], [0.95, 5.85, 6, -8]].forEach(([r, z, a, b]) => {
-  const tilt = (p, dz = 0) => `(${p}${dz ? ` | move(0,0,${n(dz)})` : ""} | rot(${a},${b},0) | move(0,8.6,${n(z)}))`;
-  add("h_ring", "gold", tilt(`pipe(${n(r)},${n(r - 0.022)},0.1, segs=128)`));
-  add("h_ring", "lamp", tilt(`pipe(${n(r - 0.023)},${n(r - 0.05)},0.08, segs=128)`));
-  seq(3, i => {
-    const t = (i / 3) * Math.PI * 2 + r;
-    add("h_wire", "gold", rod([Math.cos(t) * (r - 0.012), 8.6 + Math.sin(t) * (r - 0.012), z + Math.sin(t) * r * Math.sin((a * Math.PI) / 180) - Math.cos(t) * r * Math.sin((b * Math.PI) / 180)], [Math.cos(t) * 0.3, 8.6 + Math.sin(t) * 0.3, C], 0.005));
-  });
-});
-add("h_ring", "gold", cyl(0.42, 0.05, 0, 8.6, C - 0.05, 48));
-
-// ---------------------------------------------------------------- second-floor corridor
-{
-  const x0 = 8.3;
-  const x1 = 26;
-  const H = 7.5;
-  const WX = [10.6, 14.0, 17.4, 20.8, 24.2];
-  const DX = [11.4, 16.6, 21.8];
-  add("w_floor", "floor", span(8, x1, 8.9, 12.1, F - 0.1, F));
-  add("w_line", "honey", [9.08, 11.92].map(y => span(x0 + 0.1, x1, y - 0.05, y + 0.05, F - 0.002, F + 0.004)));
-  add("w_ceiling", "white", span(x0, x1, 8.6, 12.4, H, H + 0.2));
-  add("w_north", "stucco", span(x0, x1 + 0.3, 12.1, 12.4, F - 0.1, H));
-  add("w_south", "stucco", cut(span(x0, x1 + 0.3, 8.6, 8.9, F - 0.1, H), WX.map(x => span(x - 1.05, x + 1.05, 8, 9.5, F + 0.85, F + 2.85))));
-  add("w_end", "stucco", span(x1, x1 + 0.3, 8.9, 12.1, F - 0.1, H));
-  add("w_ceil", "led", [9.35, 11.65].map(y => span(x0 + 0.4, x1 - 0.4, y - 0.03, y + 0.03, H - 0.012, H + 0.001)));
-  add("w_ceil", "white", span(x0 + 0.1, x1 - 0.1, 9.75, 11.25, H - 0.12, H));
-  add("w_ceil2", "lamp", seq(8, i => cyl(0.055, 0.012, 9.6 + i * 2.15, 10.5, H - 0.13, 20)));
-  DX.forEach(x => door("w", "N", x, F, 1.6, 2.4));
-  const runs = [[x0, DX[0] - 0.88], [DX[0] + 0.88, DX[1] - 0.88], [DX[1] + 0.88, DX[2] - 0.88], [DX[2] + 0.88, x1]];
+  const doors = w === "L" ? [5.4, 10.5, 15.4] : [5.4, 15.4];
+  doors.forEach(u => door("h", w, u, F));
+  const runs = w === "L" ? [[0.3, 2.2], [2.4, 4.4], [6.4, 9.5], [11.5, 14.4], [16.4, 19.2]] : [[0.3, 2.2], [2.4, 4.4], [6.4, 8.55], [12.45, 14.4], [16.4, 19.2]];
   runs.forEach(([a, b]) => {
-    add("w_dado", "marble", wbox("N", b - a, 0.025, 1.05, (a + b) / 2, 0.0125, F + 0.525));
-    add("w_dado", "gold", wbox("N", b - a, 0.032, 0.016, (a + b) / 2, 0.016, F + 1.058));
-    add("w_skirt", "bronze", wbox("N", b - a, 0.035, 0.1, (a + b) / 2, 0.0175, F + 0.05));
+    panel("h", w, a, b, F + 0.2, F + 0.86, { prof: THIN });
+    panel("h", w, a, b, F + 0.98, F + 3.7);
   });
-  add("w_dado", "marble", wbox("S", x1 - x0, 0.025, 0.8, (x0 + x1) / 2, 0.0125, F + 0.4));
-  add("w_dado", "gold", wbox("S", x1 - x0, 0.032, 0.016, (x0 + x1) / 2, 0.016, F + 0.808));
-  add("w_skirt", "bronze", wbox("S", x1 - x0, 0.035, 0.1, (x0 + x1) / 2, 0.0175, F + 0.05));
-  [14.0, 19.2].forEach((x, i) => {
-    add("w_picture", "gold", frame("N", 1.7, 1.22, x, F + 1.95, 0.03, 0.06));
-    add(`w_photo${i + 1}`, "seal", wbox("N", 1.64, 0.02, 1.16, x, 0.03, F + 1.95));
-  });
-  [9.35, 12.9, 15.1, 18.1, 20.3, 23.3, 25.0].forEach(x => sconce("w", "N", x, F + 2.0, 0.7));
-  WX.forEach((x, i) => {
-    const y = 8.72;
-    const t = 0.055;
-    add("w_window", "bronze", [F + 0.85 + t / 2, F + 2.85 - t / 2].map(z => box(2.1, 0.08, t, x, y, z)), [-1, 0, 1].map(k => box(t, 0.08, 2 - 2 * t, x + k * (1.05 - t / 2), y, F + 1.85)));
-    add("w_pane", "glass", box(2.08, 0.012, 1.98, x, y - 0.01, F + 1.85));
-    add("w_sill", "marble", box(2.3, 0.3, 0.04, x, 8.9, F + 0.84));
-    // roller blind, partly lowered
-    const drop = [0.55, 0.75, 0.45, 0.7, 0.55][i];
-    add("w_blind", "shade", box(1.98, 0.006, drop, x, 8.83, F + 2.83 - drop / 2));
-    add("w_blind", "gold", box(1.98, 0.02, 0.025, x, 8.83, F + 2.83 - drop - 0.012));
-  });
-  add("w_lattice", "lattice", wbox("E", 1.4, 0.03, 2.5, 10.5, 0.045, F + 1.75));
-  add("w_lattice", "gold", frame("E", 1.5, 2.6, 10.5, F + 1.75, 0.05, 0.08));
-  add("w_halo", "led", both(s => wbox("E", 0.015, 0.015, 2.5, 10.5 + s * 0.78, 0.02, F + 1.75)));
-  [12.3, 19.1].forEach(x => {
-    add("w_bench", "walnut", span(x - 0.75, x + 0.75, 9.02, 9.42, F + 0.34, F + 0.4));
-    add("w_bench", "leather", span(x - 0.74, x + 0.74, 9.03, 9.41, F + 0.4, F + 0.47));
-    add("w_bench", "gold", both(s => span(x + s * 0.6 - 0.02, x + s * 0.6 + 0.02, 9.05, 9.39, F, F + 0.34)));
-  });
+  doors.forEach(u => panel("h", w, u - 0.8, u + 0.8, F + 2.82, F + 3.7, { prof: THIN }));
+  add("h_cornice", "white", cornice(w, 0, D, S));
+  const gaps = [0, ...doors.flatMap(u => [u - 0.81, u + 0.81]), D];
+  if (w === "R") gaps.splice(3, 0, 8.7, 12.3);
+  for (let i = 0; i < gaps.length; i += 2) add("h_skirt2", "ochre", wbox(w, gaps[i + 1] - gaps[i], 0.018, 0.1, (gaps[i] + gaps[i + 1]) / 2, 0.009, F + 0.05));
+});
+art("h", "suzani1", "L", 0.76, 2.11, 3.4, F + 2.34);
+art("h", "stand3", "L", 2.3, 1.346, 7.95, F + 2.34);
+art("h", "suzani2", "L", 0.76, 2.11, 12.95, F + 2.34);
+art("h", "suzani2", "R", 0.76, 2.11, 3.4, F + 2.34);
+art("h", "suzani1", "R", 0.76, 2.11, 7.47, F + 2.34);
+art("h", "suzani1", "R", 0.76, 2.11, 13.42, F + 2.34);
+// the opening into the corridor
+add("h_portal", "white", both(s => span(7.9, 8.34, 10.5 + s * 1.6 - (s > 0 ? 0.02 : 0.16), 10.5 + s * 1.6 + (s > 0 ? 0.16 : 0.02), F, H + 0.14)), span(7.9, 8.34, 8.92, 12.08, H - 0.02, H + 0.14));
+
+// ---------------------------------------------------------------- mosaic over the landing
+panel("h", "B", -1.95, 1.95, 2.72, 3.62, { field: null });
+art("h", "mosaic", "B", 3.68, 0.68, 0, 3.17, 0.006, 0.012);
+[[0, 5.55, 3.9, 2.9, "seal", 1.02], [-4.55, 6.15, 3.1, 2.6, "disc1", 0.86], [4.55, 6.15, 3.1, 2.6, "disc2", 0.86]].forEach(([x, z, su, sz, key, r]) => {
+  panel("h", "B", x - su / 2, x + su / 2, z - sz / 2, z + sz / 2, { field: null });
+  art("h", "mosaic", "B", su - 0.228, sz - 0.228, x, z, 0.006, 0.012);
+  disc("h", key, "B", r, x, z, 0.03);
+});
+add("h_cornice", "white", cornice("B", -8, 8, S), cornice("FR", -8, 8, S));
+
+// a clock on the beam over the stairs
+{
+  const [x, y, z] = [-2.55, 12.56, 6.75];
+  add("h_clock", "black", box(1.5, 0.09, 0.44, x, y, z));
+  add("h_clock", "steel", both(s => rod([x + s * 0.55, y, z + 0.2], [x + s * 0.55, y, S], 0.008)));
+  const seg = { a: [0, 0.13, 1], b: [0.075, 0.065, 0], c: [0.075, -0.065, 0], d: [0, -0.13, 1], e: [-0.075, -0.065, 0], f: [-0.075, 0.065, 0], g: [0, 0, 1] };
+  [["-0.5", "bc", ""], ["-0.22", "abc", "def"], ["0.22", "ab", "dge"], ["0.5", "bc", "fg"]].forEach(([dx, p, q]) => [...(p + q)].forEach(k => {
+    const [sx, sz, flat] = seg[k];
+    add("h_digit", "digit", flat ? box(0.13, 0.012, 0.026, x + +dx + sx, y - 0.048, z + sz) : box(0.026, 0.012, 0.11, x + +dx + sx, y - 0.048, z + sz));
+  }));
+  add("h_digit", "digit", both(s => box(0.03, 0.012, 0.03, x, y - 0.048, z + s * 0.06)));
 }
 
-// ---------------------------------------------------------------- benches and pots of the hall
-[6.6, 9.8].forEach(y => {
-  add("h_bench", "walnut", span(7.32, 7.78, y - 1, y + 1, 0.34, 0.4));
-  add("h_bench", "leather", span(7.33, 7.77, y - 0.99, y + 0.99, 0.4, 0.48));
-  add("h_bench", "gold", both(s => span(7.36, 7.74, y + s * 0.8 - 0.02, y + s * 0.8 + 0.02, 0, 0.34)));
-});
-export const plants = [
-  [-3.5, 0.75, 0, 1.15], [3.5, 0.75, 0, 1.15], [-3.05, 12.2, 0, 1], [3.05, 12.2, 0, 1], [7.45, 8.2, 0, 1],
-  [-7.4, 0.7, F, 1.1], [7.4, 0.7, F, 1.1], [-7.4, 8.1, F, 0.95], [7.4, 13.0, F, 0.95], [25.45, 9.4, F, 1], [25.45, 11.6, F, 1]
-];
-plants.forEach(([x, y, z, k]) => {
-  const g = z && x > 8 ? "w" : "h";
-  add(`${g}_pot`, "pot", move(lathe([[0, 0], [0.15, 0], [0.21, 0.42], [0.215, 0.46], [0.19, 0.46], [0.18, 0.4], [0, 0.4]].map(p => p.map(v => v * k)), 36), x, y, z));
-  add(`${g}_pot`, "gold", move(lathe([[0, 0], [0.156, 0], [0.16, 0.035], [0, 0.035]].map(p => p.map(v => v * k)), 36), x, y, z));
-});
+// ---------------------------------------------------------------- entrance: dark doors with gold scrolls
+{
+  const y = -0.1;
+  const bar = (x0, x1, z0, z1, d = 0.1) => span(x0, x1, y - d / 2, y + d / 2, z0, z1);
+  add("h_entry", "wenge", bar(-2.7, 2.7, 3.0, 3.1, 0.16), both(s => bar(s * 2.65 - 0.05, s * 2.65 + 0.05, 0, 3.0, 0.16)), bar(-2.6, 2.6, 2.4, 2.52, 0.14), [-1.3, 0, 1.3].map(x => bar(x - 0.07, x + 0.07, 2.52, 3.0, 0.13)));
+  [-1.95, -0.65, 0.65, 1.95].forEach(x => {
+    const [a, b] = [x - 0.645, x + 0.645];
+    add("h_entry", "wenge", bar(a, a + 0.13, 0, 2.4), bar(b - 0.13, b, 0, 2.4), bar(a + 0.13, b - 0.13, 0, 0.14), bar(a + 0.13, b - 0.13, 0.86, 1.0), bar(a + 0.13, b - 0.13, 2.27, 2.4), bar(a + 0.13, b - 0.13, 0.14, 0.86, 0.05));
+    add("h_art_scroll", "art", box(1.0, 0.012, 0.7, x, y + 0.03, 0.5));
+    add("h_glass", "glass", box(1.02, 0.012, 1.26, x, y, 1.63), box(1.16, 0.012, 0.46, x, y, 2.76));
+    add("h_handle", "steel", rod([x + (x === -1.95 || x === 0.65 ? 0.56 : -0.56), y + 0.1, 1.0], [x + (x === -1.95 || x === 0.65 ? 0.56 : -0.56), y + 0.1, 1.5], 0.014));
+  });
+  // casing with a heavy cornice
+  add("h_entry", "wenge", both(s => span(s * 2.8 - 0.12, s * 2.8 + 0.12, -0.02, 0.07, 0, 3.12)), span(-2.98, 2.98, -0.02, 0.09, 3.1, 3.28), span(-3.06, 3.06, -0.02, 0.15, 3.28, 3.36));
+  // white plastic windows with striped blinds and radiators
+  const sash = (x0, x1, z0, z1, cols, bars) => {
+    const t = 0.06;
+    add("h_sash", "white", [z0 + t / 2, z1 - t / 2].map(z => box(x1 - x0, 0.08, t, (x0 + x1) / 2, y, z)), seq(cols + 1, i => box(t, 0.08, z1 - z0 - 2 * t, x0 + t / 2 + (i * (x1 - x0 - t)) / cols, y, (z0 + z1) / 2)), bars.map(z => box(x1 - x0 - 2 * t, 0.07, 0.06, (x0 + x1) / 2, y, z)));
+    add("h_glass", "glass", box(x1 - x0 - 0.02, 0.01, z1 - z0 - 0.02, (x0 + x1) / 2, y - 0.02, (z0 + z1) / 2));
+  };
+  both(s => {
+    const x = s * 6.2;
+    sash(x - 0.85, x + 0.85, 0.9, 3.0, 2, []);
+    add("h_blind", "blind", span(x - 0.84, x + 0.84, -0.03, -0.02, 1.02, 2.98));
+    add("h_sill", "white", box(1.86, 0.24, 0.04, x, 0.02, 0.88));
+    radiator("h", "FR", x, 0, 1.5);
+    panel("h", "FR", Math.min(s * 3.25, s * 5.1), Math.max(s * 3.25, s * 5.1), 0.98, 3.5);
+    panel("h", "FR", Math.min(s * 3.25, s * 5.1), Math.max(s * 3.25, s * 5.1), 0.2, 0.86, { prof: THIN });
+  });
+  add("h_cornice", "white", cornice("FR", -8, 8, G));
+  FW.forEach((x, i) => {
+    sash(x - 0.95, x + 0.95, 4.95, 8.05, 2, [7.05]);
+    const low = [6.6, 6.3, 6.45, 6.3, 6.6][i];
+    add("h_blind", "blind", span(x - 0.94, x + 0.94, -0.03, -0.02, low, 8.03));
+    add("h_sill", "white", box(2.1, 0.24, 0.04, x, 0.02, 4.93));
+    radiator("h", "FR", x, F, 1.5);
+  });
+  [-6.9, -4.12, -1.37, 1.37, 4.12, 6.9].forEach(x => panel("h", "FR", x - 0.3, x + 0.3, F + 0.98, F + 3.7, { prof: THIN }));
+}
+function radiator(reg, w, u, z, len) {
+  // ribs as one zigzag, so the front is one piece of the light map
+  const k = Math.round(len / 0.08);
+  const teeth = seq(2 * k + 1, i => [-len / 2 + (i * len) / (2 * k), i % 2 ? 0.115 : 0.085]);
+  const pts = [[-len / 2, 0.03], [len / 2, 0.03], ...teeth.reverse()];
+  const [x, y] = at(w, u, 0);
+  const turn = { "y+": 0, "x-": 90 }[WALL[w][0]];
+  add(`${reg}_radiator`, "white", `(${poly(pts, 0, 0.5)} | rot(0,0,${turn}) | move(${n(x)},${n(y)},${n(z + 0.14)}))`);
+}
 
-write(new URL("interior.sculta", import.meta.url), "Generated by models/interior.mjs. Interior of the gymnasium, metres, z up.\n# Build: npx sculta-3d eval --strict --scene --out interior.glb interior.sculta");
+// ---------------------------------------------------------------- corridor of the second floor
+{
+  const [x0, x1] = [8.3, 26];
+  const mid = 10.5;
+  const NX = [11.4, 16.6, 21.8];
+  const SX = [14.0, 19.2];
+  add("w_floor", "tile", span(8, x1, 8.9, 12.1, F - 0.1, F));
+  add("w_line", "ochre", span(x0, x1, 8.9, 9.38, F - 0.004, F + 0.003), span(x0, x1, 11.62, 12.1, F - 0.004, F + 0.003), [9.0, 13.2, 17.4, 21.6, 25.6].map(x => span(x - 0.24, x + 0.24, 9.38, 11.62, F - 0.004, F + 0.003)));
+  add("w_ceiling", "checker", span(x0, x1, 8.6, 12.4, H, H + 0.2));
+  add("w_edge", "white", [9.0, 12.0].map(y => span(x0, x1, y - (y < mid ? 0.1 : 0), y + (y < mid ? 0 : 0.1), H - 0.03, H + 0.01)));
+  add("w_beam", "white", [11.7, 15.9, 20.1, 24.3].map(x => span(x - 0.15, x + 0.15, 8.9, 12.1, H - 0.2, H + 0.01)));
+  [9.9, 12.9, 15.3, 17.7, 19.5, 22.5, 25.5].forEach(x => {
+    add("w_lamp", "lamp", box(0.56, 0.56, 0.016, x, mid, H - 0.004));
+    add("w_rim", "white", both(s => [box(0.6, 0.022, 0.02, x, mid + s * 0.29, H - 0.004), box(0.022, 0.556, 0.02, x + s * 0.29, mid, H - 0.004)]).flat());
+    INFO.lamps.push([x, mid, H - 0.05, 0.56, 0.56, 58]);
+  });
+  add("w_cornice", "white", cornice("N", x0, x1, H - 0.02, 0.1), cornice("S", x0, x1, H - 0.02, 0.1));
+  const side = (w, doors, runs) => {
+    doors.forEach(x => door("w", w, x, F));
+    runs.forEach(([a, b]) => {
+      panel("w", w, a, b, F + 0.2, F + 0.86, { prof: THIN });
+      panel("w", w, a, b, F + 0.98, F + 3.05);
+    });
+    const gaps = [x0, ...doors.flatMap(u => [u - 0.81, u + 0.81]), x1];
+    for (let i = 0; i < gaps.length; i += 2) add("w_skirt", "ochre", wbox(w, gaps[i + 1] - gaps[i], 0.018, 0.1, (gaps[i] + gaps[i + 1]) / 2, 0.009, F + 0.05));
+    doors.forEach(u => panel("w", w, u - 0.8, u + 0.8, F + 2.76, F + 3.05, { prof: THIN }));
+  };
+  side("N", NX, [[8.6, 10.4], [12.4, 15.6], [17.6, 20.8], [22.8, 25.75]]);
+  side("S", SX, [[8.6, 10.7], [10.9, 13.0], [15.0, 18.2], [20.2, 22.9], [23.1, 25.75]]);
+  art("w", "suzani1", "N", 0.62, 1.722, 9.5, F + 2.01);
+  art("w", "stand2", "N", 2.5, 1.4625, 14.0, F + 2.01);
+  art("w", "stand1", "N", 2.5, 1.4625, 19.2, F + 2.01);
+  [23.65, 24.9].forEach((x, i) => art("w", `suzani${i + 1}`, "N", 0.62, 1.722, x, F + 2.01));
+  art("w", "suzani2", "S", 0.62, 1.722, 9.65, F + 2.01);
+  art("w", "suzani1", "S", 0.62, 1.722, 11.95, F + 2.01);
+  art("w", "stand3", "S", 2.5, 1.4625, 16.6, F + 2.01);
+  art("w", "suzani2", "S", 0.62, 1.722, 21.55, F + 2.01);
+  disc("w", "disc2", "S", 0.66, 24.42, F + 2.01);
+  // the window at the end
+  {
+    const x = x1 + 0.1;
+    const t = 0.06;
+    add("w_sash", "white", [F + 0.98, F + 2.72].map(z => box(0.08, 1.6, t, x, mid, z)), [-1, 0, 1].map(k => box(0.08, t, 1.68, x, mid + k * 0.77, F + 1.85)));
+    add("w_glass", "glass", box(0.01, 1.58, 1.78, x + 0.02, mid, F + 1.85));
+    add("w_blind", "blind", span(x1 + 0.02, x1 + 0.03, mid - 0.79, mid + 0.79, F + 1.75, F + 2.73));
+    add("w_sill", "white", box(0.24, 1.76, 0.04, x1 - 0.02, mid, F + 0.93));
+    radiator("w", "E", mid, F, 1.5);
+  }
+}
+
+// ---------------------------------------------------------------- the walls themselves
+{
+  const rect = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
+  const top = S + 0.02;
+  const back = [[0, 0], [YB + 0.1, 0], [YB + 0.1, F - 0.05], [D, F - 0.05], [D, top], [0, top]];
+  wall("h_left", "L", back);
+  wall("h_right", "R", back, [rect(8.9, 12.1, F, H)]);
+  wall("h_back", "B", [[-8, F - 0.05], [-XE, F - 0.05], [-2.2, 2.05], [2.2, 2.05], [XE, F - 0.05], [8, F - 0.05], [8, top], [-8, top]]);
+  wall("h_front", "FR", rect(-8, 8, 0, top), [rect(-2.7, 2.7, 0.002, 3.1), ...both(s => rect(s * 6.2 - 0.85, s * 6.2 + 0.85, 0.9, 3.0)), ...FW.map(x => rect(x - 0.95, x + 0.95, 4.95, 8.05))]);
+  FRONT.forEach(p => {
+    const [a, b] = [Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0]))];
+    add("h_under", "white", hang("U", poly(p, -0.1, 0, HOLES.U.filter(h => h[0][0] > a && h[1][0] < b))));
+  });
+  wall("w_north", "N", rect(8.3, 26, F, H));
+  wall("w_south", "S", rect(8.3, 26, F, H));
+  wall("w_end", "E", rect(8.9, 12.1, F, H), [rect(9.7, 11.3, F + 0.95, F + 2.75)]);
+}
+
+// ---------------------------------------------------------------- plants in clay pots
+INFO.plants = [
+  [-3.4, 0.8, 0, 1.15], [3.4, 0.8, 0, 1.15], [-3.05, 12.2, 0, 1.05], [3.05, 12.2, 0, 1.05], [7.45, 13.0, 0, 1], [-7.45, 13.0, 0, 1],
+  [-7.4, 0.7, F, 1.1], [7.4, 0.7, F, 1.1], [-7.4, 9.75, F, 0.95], [7.4, 13.0, F, 0.95], [25.45, 9.4, F, 1], [25.45, 11.6, F, 1]
+];
+INFO.plants.forEach(([x, y, z, k]) =>
+  add(`${z && x > 8 ? "w" : "h"}_pot`, "clay", move(lathe([[0, 0], [0.15, 0], [0.205, 0.33], [0.232, 0.335], [0.24, 0.42], [0.215, 0.42], [0.205, 0.38], [0, 0.38]].map(p => p.map(v => v * k)), 36), x, y, z))
+);
+
+write(new URL("interior.sculta", import.meta.url), "Generated by models/interior.mjs. Inside of the gymnasium, metres, z up.\n# Build: npx sculta-3d eval --strict --scene --out interior.glb interior.sculta");
+fs.writeFileSync(new URL("build/hall.json", import.meta.url), JSON.stringify(INFO));
+console.log(`${INFO.leds.length} strips of blue light, ${INFO.lamps.length} lamps, ${INFO.spots.length} spots`);

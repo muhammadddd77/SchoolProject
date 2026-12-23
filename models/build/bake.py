@@ -1,11 +1,15 @@
-# bakes the direct or the bounced light (no colour) into one sheet. args: mode direct|indirect size samples out threads seed
+# bakes the direct or the bounced light (no colour) into one sheet. args: scene mode direct|indirect size samples out threads seed
+# scene: hall (light of common.py) or school (light of outside.py)
 import sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 HERE=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[sys.argv.index('--')+1:]
-mode,kind,size,spp,out=a[0],a[1],int(a[2]),int(a[3]),a[4]; threads=int(a[5]); seed=int(a[6])
-bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE,'out','scene.blend')); s=bpy.context.scene
-s.render.threads=threads; lights(mode); s.cycles.samples=spp; s.cycles.seed=seed; s.cycles.use_denoising=False; s.cycles.use_adaptive_sampling=False
-s.cycles.sample_clamp_indirect=3; s.cycles.sample_clamp_direct=0; s.cycles.max_bounces=6; s.cycles.diffuse_bounces=6
+scene=a.pop(0); mode,kind,size,spp,out=a[0],a[1],int(a[2]),int(a[3]),a[4]; threads=int(a[5]); seed=int(a[6])
+bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE,'out','scene.blend' if scene=='hall' else 'school.blend')); s=bpy.context.scene
+s.render.threads=threads
+if scene=='school': import outside; bounce=lambda: outside.lights(mode,kind)
+else: bounce=lambda: lights(mode)
+s.cycles.samples=spp; s.cycles.seed=seed; s.cycles.use_denoising=False; s.cycles.use_adaptive_sampling=False
+s.cycles.sample_clamp_indirect=3; s.cycles.sample_clamp_direct=0; s.cycles.max_bounces=6; s.cycles.diffuse_bounces=6; bounce()
 im=bpy.data.images.new('LMBAKE',size,size,alpha=True,float_buffer=True); im.colorspace_settings.name='Non-Color'; im.generated_color=(0,0,0,0)
 obs=[o for o in s.objects if o.type=='MESH' and 'LM' in o.data.uv_layers]
 # plain diffuse stand-ins: the light only needs the average colour of a surface.
@@ -21,8 +25,8 @@ def average(m):
     return tuple(i.default_value[:3])
 for m in bpy.data.materials:
     if not m.node_tree or m.name=='glass': continue
-    c=(.75,.7,.6) if m.name in('led','lamp') else average(m)
-    if m.name=='gold': c=(.55,.42,.24)
+    c=(.8,.79,.75) if m.name in('led','lamp','pane','digit') else average(m)
+    if m.name in('gold','steel'): c=(.5,.5,.5)
     nt=m.node_tree; nt.nodes.clear(); o_=nt.nodes.new('ShaderNodeOutputMaterial'); d_=nt.nodes.new('ShaderNodeBsdfDiffuse'); d_.inputs['Color'].default_value=(*c,1); nt.links.new(d_.outputs[0],o_.inputs[0])
     m.use_backface_culling=False
 for o in s.objects:
@@ -44,4 +48,4 @@ t=time.time(); bpy.ops.object.bake(type='DIFFUSE',pass_filter={kind.upper()},use
 import numpy as np
 p=np.empty(size*size*4,np.float32); im.pixels.foreach_get(p); np.save(out,p.reshape(size,size,4).astype(np.float16))
 q=p.reshape(-1,4); m=q[:,3]>0
-print('## baked',mode,kind,round(time.time()-t),'s cover %.2f mean %.3f p50 %.3f p99 %.3f max %.2f'%(m.mean(),q[m,:3].mean(),*np.percentile(q[m,:3].max(1),[50,99]),q[m,:3].max()),flush=True)
+print('## baked',scene,mode,kind,round(time.time()-t),'s cover %.2f mean %.3f p50 %.3f p99 %.3f max %.2f'%(m.mean(),q[m,:3].mean(),*np.percentile(q[m,:3].max(1),[50,99]),q[m,:3].max()),flush=True)

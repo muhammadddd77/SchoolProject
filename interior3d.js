@@ -6,27 +6,25 @@
 // once for evening, and comes as two light maps, so the rooms have real bounced
 // light and soft shadows and still run smoothly on a phone.
 //
-// Finishes follow photos of the school; the layout is a model, not a survey.
+// Shapes and finishes follow the video of the opening; the plan is a model, not a survey.
 //
 // Plan coordinates used below: x to the right, d metres in from the doors,
 // h height. In the scene that is (x, h, -d).
 
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { loadModel } from "./facade3d.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 const EYE = 1.62;
 const F = 4.2; // second floor
 const LANDING = 2.1;
-const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
 const MODEL = "models/interior-web.glb";
 
 // `scale` is the brightest value of each light map, written by the bake
 const TIME = {
-  day: { sheet: "models/light-day.webp", scale: 8, exposure: 0.62, bloom: 0, lamp: 2.2, led: 1.5, sky: "#dbe8f5", view: 1.5 },
-  dusk: { sheet: "models/light-dusk.webp", scale: 3.1851, exposure: 1.18, bloom: 0.16, lamp: 5, led: 3.2, sky: "#1d2740", view: 1.15 }
+  day: { sheet: "models/light-day.webp", scale: 8, exposure: 0.74, wing: 1.35, bloom: 0, lamp: 2.4, led: 1.5, pane: 0.9, digit: 2.4, blind: 1.5, sky: "#dbe8f5", view: 1.5 },
+  dusk: { sheet: "models/light-dusk.webp", scale: 5, exposure: 1.25, wing: 1.2, bloom: 0.2, lamp: 4.6, led: 1.4, pane: 1.1, digit: 2.6, blind: 0.03, sky: "#1d2740", view: 1.15 }
 };
 
 // ---------------------------------------------------------------------------
@@ -56,13 +54,10 @@ const ZONES = [
 const SOLIDS = [
   ...[0, F].flatMap(h => [-4.95, 4.95].flatMap(x => [3.98, 8.1, 12.25, 16.4].map(d => ({ x, d, r: 0.62, h })))),
   ...[
-    [-3.5, 0.75, 0], [3.5, 0.75, 0], [-3.05, 12.2, 0], [3.05, 12.2, 0], [7.45, 8.2, 0], [-7.4, 0.7, F],
-    [7.4, 0.7, F], [-7.4, 8.1, F], [7.4, 13, F], [25.45, 9.4, F], [25.45, 11.6, F]
+    [-3.4, 0.8, 0], [3.4, 0.8, 0], [-3.05, 12.2, 0], [3.05, 12.2, 0], [7.45, 13, 0], [-7.45, 13, 0],
+    [-7.4, 0.7, F], [7.4, 0.7, F], [-7.4, 9.75, F], [7.4, 13, F], [25.45, 9.4, F], [25.45, 11.6, F]
   ].map(([x, d, h]) => ({ x, d, r: 0.5, h })),
-  { x0: -8, x1: -7.1, d0: 4.2, d1: 12.2, h: 0 }, // award cabinet
-  { x0: 6.95, x1: 8, d0: 5.3, d1: 11.1, h: 0 }, // benches
-  { x0: 11.3, x1: 13.3, d0: 8.9, d1: 9.75, h: F },
-  { x0: 18.1, x1: 20.1, d0: 8.9, d1: 9.75, h: F }
+  { x0: -8, x1: -7.15, d0: 4.6, d1: 11.8, h: 0 } // the case with the awards
 ];
 
 const blocked = (x, d, h) =>
@@ -235,9 +230,10 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
   mirrorCam.rotation.order = "YXZ";
   const mirrorMat = { value: new THREE.Matrix4() };
   const LEVELS = [
-    { h: 0, gain: { value: 1 }, meshes: [] },
-    { h: F, gain: { value: 0 }, meshes: [] }
+    { h: 0, gain: { value: 1 } },
+    { h: F, gain: { value: 0 } }
   ];
+  const floors = [];
 
   // --- the street seen through the windows ---
   const viewMat = new THREE.MeshBasicMaterial({ color: "#ffffff" });
@@ -249,9 +245,11 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
     return m;
   };
   const viewHall = pane(0, 4.4, -14);
-  const viewWing = pane(18, 6.4, -4.5);
+  const viewWing = pane(31, 6.4, 10.5);
+  viewWing.rotation.y = -Math.PI / 2;
 
   // --- materials ---
+  const GLOW = { led: "#0078ff", lamp: "#fff3df", pane: "#ffeed2", digit: "#ff1c0c" };
   const baked = []; // [material, reflection strength]
   const shiny = { h: [], w: [] };
   const glow = [];
@@ -266,17 +264,23 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
     const m = (mesh.material = source.clone());
     m.name = `${zone}_${kind}`;
     [m.map, m.normalMap, m.roughnessMap].forEach(t => t && (t.anisotropy = aniso));
-    if (kind === "led" || kind === "lamp") {
+    if (GLOW[kind]) {
       m.color.set(0x000000);
-      m.emissive.set(kind === "led" ? "#ffdcae" : "#ffeccf");
+      m.emissive.set(GLOW[kind]);
       glow.push([m, kind]);
       return;
     }
-    m.envMapIntensity = { gold: 1.15, bronze: 0.9, leaf: 0.75, soil: 0.4 }[kind] ?? 1;
+    if (kind === "blind") {
+      // sunlight comes through the cloth
+      m.emissive.set("#fff3dc");
+      m.emissiveMap = m.map;
+      glow.push([m, kind]);
+    }
+    m.envMapIntensity = { steel: 1.1, gold: 1.15, black: 0.8, leaf: 0.75, soil: 0.4 }[kind] ?? 1;
     shiny[room].push(m);
     const level = LEVELS.find(l => l.h === (zone.endsWith("2") ? F : zone.endsWith("0") ? 0 : -1));
     const polished = level && kind !== "carpet";
-    if (level) level.meshes.push(mesh);
+    if (level) floors.push(mesh);
 
     if (kind === "glass") {
       Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.04 });
@@ -332,19 +336,14 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
 
   // --- loading ---
   const base = src => new URL(src, document.baseURI).href;
-  const draco = new DRACOLoader().setDecoderPath(DRACO);
-  const model = new GLTFLoader()
-    .setDRACOLoader(draco)
-    .loadAsync(base(MODEL))
-    .then(gltf => {
-      const meshes = [];
-      gltf.scene.traverse(o => o.isMesh && meshes.push(o));
-      meshes.forEach(dress);
-      scene.add(gltf.scene);
-      gltf.scene.updateMatrixWorld(true);
-      meshes.forEach(m => (m.matrixAutoUpdate = false));
-      draco.dispose();
-    });
+  const model = loadModel(MODEL).then(gltf => {
+    const meshes = [];
+    gltf.scene.traverse(o => o.isMesh && meshes.push(o));
+    meshes.forEach(dress);
+    scene.add(gltf.scene);
+    gltf.scene.updateMatrixWorld(true);
+    meshes.forEach(m => (m.matrixAutoUpdate = false));
+  });
   const sheet = kind =>
     (sheets[kind] ||= new THREE.TextureLoader().loadAsync(base(TIME[kind].sheet)).then(t => {
       Object.assign(t, { flipY: false, channel: 1, colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
@@ -376,11 +375,21 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
     ["h", "w"].forEach(r => shiny[r].forEach(m => (m.envMap = rooms[r][kind] || plainRoom())));
     scene.background = new THREE.Color(t.sky);
     const v = street?.(kind);
-    if (v) {
-      viewMat.map = v.texture;
-      viewMat.color.setScalar((t.view * v.exposure) / t.exposure);
-    } else viewMat.color.set(t.sky);
+    viewMat.map = v?.texture ?? null;
+    viewLight = v ? t.view * v.exposure : 0;
+    if (!v) viewMat.color.set(t.sky);
     viewMat.needsUpdate = true;
+    adapt();
+  }
+
+  // the eye gets used to the light: by day the corridor is darker than the hall
+  let viewLight = 0;
+  function adapt(dt = 9) {
+    const t = TIME[now];
+    if (!t) return;
+    const want = t.exposure + (t.wing - t.exposure) * ramp(pos.x, 6.5, 10.5);
+    renderer.toneMappingExposure += (want - renderer.toneMappingExposure) * (1 - Math.exp(-dt * 2.4));
+    if (viewLight) viewMat.color.setScalar(viewLight / renderer.toneMappingExposure); // the street stays as bright as it is
   }
 
   /** Photographs the room into a cube, so gold and glass reflect what is really there. */
@@ -424,9 +433,8 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
     wanted = kind;
     if (ready[kind]?.done) wear(kind);
     else prepare(kind).then(() => wanted === kind && changed?.()).catch(() => {}); // the old light stays until then
-    const t = TIME[ready[kind]?.done || !now ? kind : now];
-    halo.strength = t.bloom;
-    return { exposure: t.exposure };
+    halo.strength = TIME[ready[kind]?.done || !now ? kind : now].bloom;
+    adapt();
   }
 
   // --- drawing ---
@@ -623,6 +631,7 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
     camera.position.set(pos.x, eye + (calm ? 0 : Math.sin(stride * 4.4) * 0.013 * Math.min(1, Math.abs(pace))), -pos.d);
     camera.rotation.set(pitch, yaw, 0);
     camera.updateMatrixWorld();
+    adapt(dt);
 
     flash = Math.max(0, flash - dt * (path ? 0.25 : 1.6));
     marker.material.opacity = flash * 0.9;
@@ -657,13 +666,14 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
     [e[2], e[6], e[10], e[14]] = [cut.x, cut.y, cut.z + 1, cut.w];
     mirrorCam.projectionMatrixInverse.copy(mirrorCam.projectionMatrix).invert();
 
-    level.meshes.forEach(m => (m.visible = false));
+    // both polished floors read this very picture, so neither may be drawn into it
+    floors.forEach(m => (m.visible = false));
     marker.visible = false;
     renderer.setRenderTarget(mirror);
     renderer.clear();
     renderer.render(scene, mirrorCam);
     renderer.setRenderTarget(null);
-    level.meshes.forEach(m => (m.visible = true));
+    floors.forEach(m => (m.visible = true));
     marker.visible = true;
   }
 
@@ -727,20 +737,17 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
     return true;
   }
 
+  /** Stands at a named place at once. */
+  function jump(name) {
+    const p = PLACES[name];
+    if (p) at(p.x, p.d, p.h, p.yaw, p.pitch);
+  }
   /** Walks to a named place; asked again on the way, goes there at once. */
   let bound = null;
   function visit(name) {
     const p = PLACES[name];
     if (!p) return;
-    if (path && bound === name) {
-      Object.assign(pos, { x: p.x, d: p.d, h: p.h });
-      eye = p.h + EYE;
-      yaw = yawTo = p.yaw;
-      pitch = pitchTo = p.pitch;
-      path = trip = null;
-      pace = 0;
-      return;
-    }
+    if (path && bound === name) return jump(name);
     bound = name;
     go(p, { place: p });
   }
@@ -756,7 +763,7 @@ export function buildInterior({ renderer, small, calm, street, changed }) {
   const room = () => (pos.x > 7.9 ? "wing" : pos.h > 3 ? "upper" : "hall");
 
   return {
-    scene, camera, prepare, step, render, resize, quality, setTime, reset, turn, walkTo, visit, at, room,
+    scene, camera, prepare, step, render, resize, quality, setTime, reset, turn, walkTo, visit, jump, at, room,
     setWalk: d => (walk = d),
     where: () => ({ ...pos, yaw, pitch, moving: !!path }),
     route: (a, b) => route(a, b)

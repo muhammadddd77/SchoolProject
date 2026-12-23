@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T09:34:18.440Z",
+  "title": "Design System: Gymnasium named after Asadullo Gulomov",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "neutral",
+        "displayName": "Seal Navy, button text",
+        "canonical": "oklch(24.5% 0.056 260)",
+        "tonalRamp": [
+          "oklch(15% 0.034 260)",
+          "oklch(26% 0.048 260)",
+          "oklch(38% 0.056 260)",
+          "oklch(50% 0.056 260)",
+          "oklch(62% 0.056 260)",
+          "oklch(74% 0.056 260)",
+          "oklch(86% 0.039 260)",
+          "oklch(95% 0.02 260)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Lamp Gold",
+        "canonical": "oklch(79.5% 0.132 83)",
+        "tonalRamp": [
+          "oklch(15% 0.079 83)",
+          "oklch(26% 0.112 83)",
+          "oklch(38% 0.132 83)",
+          "oklch(50% 0.132 83)",
+          "oklch(62% 0.132 83)",
+          "oklch(74% 0.132 83)",
+          "oklch(86% 0.093 83)",
+          "oklch(95% 0.046 83)"
+        ]
+      },
+      "gold-hover": {
+        "role": "primary",
+        "displayName": "Lamp Gold, under the pointer",
+        "canonical": "oklch(84.7% 0.123 86)",
+        "tonalRamp": [
+          "oklch(15% 0.074 86)",
+          "oklch(26% 0.104 86)",
+          "oklch(38% 0.123 86)",
+          "oklch(50% 0.123 86)",
+          "oklch(62% 0.123 86)",
+          "oklch(74% 0.123 86)",
+          "oklch(86% 0.086 86)",
+          "oklch(95% 0.043 86)"
+        ]
+      },
+      "champions-wall": {
+        "role": "accent",
+        "displayName": "Champions' Wall",
+        "canonical": "oklch(78.4% 0.131 82)",
+        "tonalRamp": [
+          "oklch(15% 0.079 82)",
+          "oklch(26% 0.111 82)",
+          "oklch(38% 0.131 82)",
+          "oklch(50% 0.131 82)",
+          "oklch(62% 0.131 82)",
+          "oklch(74% 0.131 82)",
+          "oklch(86% 0.092 82)",
+          "oklch(95% 0.046 82)"
+        ]
+      },
+      "evening-ground": {
+        "role": "neutral",
+        "displayName": "Night Navy",
+        "canonical": "oklch(19.3% 0.04 261)",
+        "tonalRamp": [
+          "oklch(15% 0.024 261)",
+          "oklch(26% 0.034 261)",
+          "oklch(38% 0.04 261)",
+          "oklch(50% 0.04 261)",
+          "oklch(62% 0.04 261)",
+          "oklch(74% 0.04 261)",
+          "oklch(86% 0.028 261)",
+          "oklch(95% 0.014 261)"
+        ]
+      },
+      "evening-ground-2": {
+        "role": "neutral",
+        "displayName": "Night Navy, second step",
+        "canonical": "oklch(24.5% 0.056 260)",
+        "tonalRamp": [
+          "oklch(15% 0.034 260)",
+          "oklch(26% 0.048 260)",
+          "oklch(38% 0.056 260)",
+          "oklch(50% 0.056 260)",
+          "oklch(62% 0.056 260)",
+          "oklch(74% 0.056 260)",
+          "oklch(86% 0.039 260)",
+          "oklch(95% 0.02 260)"
+        ]
+      },
+      "evening-ink": {
+        "role": "neutral",
+        "displayName": "Ivory",
+        "canonical": "oklch(94.4% 0.023 87)",
+        "tonalRamp": [
+          "oklch(15% 0.014 87)",
+          "oklch(26% 0.019 87)",
+          "oklch(38% 0.023 87)",
+          "oklch(50% 0.023 87)",
+          "oklch(62% 0.023 87)",
+          "oklch(74% 0.023 87)",
+          "oklch(86% 0.016 87)",
+          "oklch(95% 0.008 87)"
+        ]
+      },
+      "evening-ink-2": {
+        "role": "neutral",
+        "displayName": "Blue Haze",
+        "canonical": "oklch(80.9% 0.032 263)",
+        "tonalRamp": [
+          "oklch(15% 0.019 263)",
+          "oklch(26% 0.027 263)",
+          "oklch(38% 0.032 263)",
+          "oklch(50% 0.032 263)",
+          "oklch(62% 0.032 263)",
+          "oklch(74% 0.032 263)",
+          "oklch(86% 0.022 263)",
+          "oklch(95% 0.011 263)"
+        ]
+      },
+      "evening-line": {
+        "role": "neutral",
+        "displayName": "Evening Line",
+        "canonical": "oklch(36.9% 0.07 261)",
+        "tonalRamp": [
+          "oklch(15% 0.042 261)",
+          "oklch(26% 0.059 261)",
+          "oklch(38% 0.07 261)",
+          "oklch(50% 0.07 261)",
+          "oklch(62% 0.07 261)",
+          "oklch(74% 0.07 261)",
+          "oklch(86% 0.049 261)",
+          "oklch(95% 0.024 261)"
+        ]
+      },
+      "day-ground": {
+        "role": "neutral",
+        "displayName": "Stone White",
+        "canonical": "oklch(95.7% 0.006 255)",
+        "tonalRamp": [
+          "oklch(15% 0.004 255)",
+          "oklch(26% 0.005 255)",
+          "oklch(38% 0.006 255)",
+          "oklch(50% 0.006 255)",
+          "oklch(62% 0.006 255)",
+          "oklch(74% 0.006 255)",
+          "oklch(86% 0.004 255)",
+          "oklch(95% 0.002 255)"
+        ]
+      },
+      "day-ground-2": {
+        "role": "neutral",
+        "displayName": "Stone White, second step",
+        "canonical": "oklch(92% 0.013 256)",
+        "tonalRamp": [
+          "oklch(15% 0.008 256)",
+          "oklch(26% 0.011 256)",
+          "oklch(38% 0.013 256)",
+          "oklch(50% 0.013 256)",
+          "oklch(62% 0.013 256)",
+          "oklch(74% 0.013 256)",
+          "oklch(86% 0.009 256)",
+          "oklch(95% 0.004 256)"
+        ]
+      },
+      "day-ink": {
+        "role": "neutral",
+        "displayName": "Seal Navy",
+        "canonical": "oklch(27.4% 0.072 261)",
+        "tonalRamp": [
+          "oklch(15% 0.043 261)",
+          "oklch(26% 0.061 261)",
+          "oklch(38% 0.072 261)",
+          "oklch(50% 0.072 261)",
+          "oklch(62% 0.072 261)",
+          "oklch(74% 0.072 261)",
+          "oklch(86% 0.05 261)",
+          "oklch(95% 0.025 261)"
+        ]
+      },
+      "day-ink-2": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "oklch(45.9% 0.056 261)",
+        "tonalRamp": [
+          "oklch(15% 0.033 261)",
+          "oklch(26% 0.047 261)",
+          "oklch(38% 0.056 261)",
+          "oklch(50% 0.056 261)",
+          "oklch(62% 0.056 261)",
+          "oklch(74% 0.056 261)",
+          "oklch(86% 0.039 261)",
+          "oklch(95% 0.019 261)"
+        ]
+      },
+      "day-line": {
+        "role": "neutral",
+        "displayName": "Day Line",
+        "canonical": "oklch(82.9% 0.026 256)",
+        "tonalRamp": [
+          "oklch(15% 0.016 256)",
+          "oklch(26% 0.022 256)",
+          "oklch(38% 0.026 256)",
+          "oklch(50% 0.026 256)",
+          "oklch(62% 0.026 256)",
+          "oklch(74% 0.026 256)",
+          "oklch(86% 0.018 256)",
+          "oklch(95% 0.009 256)"
+        ]
+      },
+      "day-mark": {
+        "role": "primary",
+        "displayName": "Old Brass",
+        "canonical": "oklch(47.1% 0.099 76)",
+        "tonalRamp": [
+          "oklch(15% 0.059 76)",
+          "oklch(26% 0.084 76)",
+          "oklch(38% 0.099 76)",
+          "oklch(50% 0.099 76)",
+          "oklch(62% 0.099 76)",
+          "oklch(74% 0.099 76)",
+          "oklch(86% 0.069 76)",
+          "oklch(95% 0.035 76)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One word or two at the top of a section, in capitals."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Places, people, events."
+      },
+      "statement": {
+        "displayName": "Statement",
+        "purpose": "The facts about the school, in sentence case."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, at most 38em wide."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Menus, buttons, links."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "rise",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Things that come up from behind an edge, buttons and pictures under the pointer."
+      },
+      {
+        "name": "door",
+        "value": "cubic-bezier(0.7, 0, 0.2, 1)",
+        "purpose": "The two door leaves that open the page and close between two places."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "640px"
+      },
+      {
+        "name": "desk",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Enter Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a screen, with the small door drawn on it.",
+      "html": "<button class=\"ds-enter\"><svg viewBox=\"0 0 28 30\" width=\"28\" height=\"30\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 28V13a10 10 0 0 1 20 0v15\" stroke=\"#10203b\" stroke-width=\"2.4\"/><path d=\"M7 28V13a7 7 0 0 1 6.4-7v22zM14.6 28V6a7 7 0 0 1 6.4 7v15z\" fill=\"#10203b\"/></svg>Войти в гимназию</button>",
+      "css": ".ds-enter { display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 26px; border: 0; border-radius: 6px; background: #e5b44c; color: #10203b; font: 600 1.125rem/1.2 Golos, system-ui, sans-serif; cursor: pointer; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s; } .ds-enter:hover { background: #f0c768; } .ds-enter:active { transform: scale(0.965); } .ds-enter:focus-visible { outline: 3px solid #e5b44c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "A second action next to the gold one.",
+      "html": "<button class=\"ds-line\">Открыть карту</button>",
+      "css": ".ds-line { min-height: 60px; padding: 0 26px; border: 0; border-radius: 6px; background: transparent; color: #f3ecdc; box-shadow: inset 0 0 0 2px #2a3f64; font: 600 1.125rem/1.2 Golos, system-ui, sans-serif; cursor: pointer; transition: box-shadow 0.35s; } .ds-line:hover { box-shadow: inset 0 0 0 2px #e5b44c; } .ds-line:active { transform: scale(0.965); } .ds-line:focus-visible { outline: 3px solid #e5b44c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "Bold text over a line that draws back under the pointer.",
+      "html": "<a class=\"ds-link\" href=\"#\">Пост в Instagram</a>",
+      "css": ".ds-link { display: inline-flex; align-items: center; min-height: 44px; color: #f3ecdc; font: 600 1.0625rem/1.2 Golos, system-ui, sans-serif; text-decoration: none; background: linear-gradient(#e5b44c, #e5b44c) 0 calc(50% + 0.78em) / 100% 2px no-repeat; transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1); } .ds-link:hover { background-size: 36% 2px; } .ds-link:focus-visible { outline: 3px solid #e5b44c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Places of the Walk",
+      "kind": "nav",
+      "description": "The places one can go to; the current one stands on a gold line.",
+      "html": "<div class=\"ds-places\"><button aria-pressed=\"true\">Холл</button><button aria-pressed=\"false\">2 этаж</button><button aria-pressed=\"false\">Коридор</button></div>",
+      "css": ".ds-places { display: flex; gap: 6px; } .ds-places button { min-height: 44px; padding: 0 10px; border: 0; border-bottom: 2px solid #2a3f64; background: none; color: #b6c1d6; font: 600 0.9375rem/1.2 Golos, system-ui, sans-serif; cursor: pointer; } .ds-places button:hover { color: #f3ecdc; } .ds-places button[aria-pressed=true] { color: #f3ecdc; border-bottom-color: #e5b44c; border-bottom-width: 4px; } .ds-places button:focus-visible { outline: 3px solid #e5b44c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Round Button",
+      "kind": "button",
+      "description": "Day or evening, a step forward, a step back.",
+      "html": "<button class=\"ds-round\" aria-label=\"Шаг вперёд\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg></button>",
+      "css": ".ds-round { display: inline-grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: #f3ecdc; box-shadow: inset 0 0 0 1.5px #2a3f64; cursor: pointer; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); } .ds-round:hover { box-shadow: inset 0 0 0 2px #e5b44c; } .ds-round:active { transform: scale(0.965); } .ds-round:focus-visible { outline: 3px solid #e5b44c; outline-offset: 3px; }"
+    },
+    {
+      "name": "Portrait Arch",
+      "kind": "custom",
+      "description": "The arch of the entrance frames a portrait of a person who leads the school.",
+      "html": "<figure class=\"ds-arch\"><div></div><figcaption>Имя и должность</figcaption></figure>",
+      "css": ".ds-arch { width: 220px; margin: 0; color: #f3ecdc; font: 600 0.9375rem/1.3 Golos, system-ui, sans-serif; } .ds-arch div { aspect-ratio: 4 / 5; margin-bottom: 12px; background: #2a3f64; border-radius: 50% 50% 0 0 / 40% 40% 0 0; }"
+    },
+    {
+      "name": "Sun Dial",
+      "kind": "custom",
+      "description": "The gold sun on its path; under the horizon only its ring is left. It leads the light of the big picture and the colours of the page.",
+      "html": "<div class=\"ds-sun\"><svg viewBox=\"0 0 100 40\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 38Q50 -30 100 38\"/></svg><i></i></div>",
+      "css": ".ds-sun { position: relative; width: 320px; height: 74px; border-bottom: 1.5px solid #b6c1d6; } .ds-sun svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .ds-sun path { fill: none; stroke: #2a3f64; stroke-width: 2.5; vector-effect: non-scaling-stroke; } .ds-sun i { position: absolute; left: 50%; top: 5%; width: 42px; height: 42px; margin: -21px; border-radius: 50%; background: #e5b44c; box-shadow: 0 0 0 7px rgb(229 180 76 / 0.26); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The school stands on its name",
+    "overview": "The first screen shows the real building, whole and alone: a live 3D model made from the opening video. Under it, on plain navy, the name of the school lies like a plinth, as wide as the column, and one gold button leads through the doors. Nothing of the page ever lies on the building.\n\nThe page has two times of one day. Evening is a deep blue hour with ivory letters and the gold of lit windows. Day is cool stone white with navy ink. The first screen stays navy at any hour, only the sky and the light on the school change.\n\nRefused by the owner: fairy-tale and cartoon looks, a flag stripe on top, small decorations, text over the school, the same photo twice, recognisable children on the main picture, cranes behind the school.",
+    "keyCharacteristics": [
+      "One authored moment: door leaves with a gold edge open the page and take the visitor into the hall.",
+      "Heavy narrow capitals like letters cut over an entrance, plain Golos Text for reading.",
+      "The arch of the entrance frames portraits and cuts the edge where one section slides over another.",
+      "Flat panels, large square-cornered photographs, each used once."
+    ],
+    "rules": [
+      {
+        "name": "The Golden Wall Rule",
+        "body": "Only the champions stand on a golden ground (#e2b04a), the same by day and in the evening.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Gold Button Rule",
+        "body": "One gold colour leads one way: through the doors. The button of the first screen moves into the menu once the visitor scrolls on (into the bar on a wide screen, under the thumb on a phone). Only the route to the school in the contacts is gold besides it. Everything else that can be pressed is a line, an underline or a picture.",
+        "section": "colors"
+      },
+      {
+        "name": "The Marks Rule",
+        "body": "Tajik letters carry marks above and below, so their headings get a line height of 0.98 and room inside the clip.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "Lines are 1.5 to 2 px in the line colour; a box never stands inside another box.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the building free: name, phrase, button and the controls of the walk stand beside or under the picture.",
+      "Do use each photo once; put the place without a photo rather than a repeat.",
+      "Do keep text at 4.5:1 or better on both grounds.",
+      "Do give everything that moves an end and a still version for `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't add a second gold button, a shadow, a gradient on text or an icon card.",
+      "Don't write a number, name or award that has no source.",
+      "Don't retouch faces or use posters that a neural network has made. Hair, ears and earrings belong to the person: a quiet ground must not eat them.",
+      "Don't bring back the cards \"hall / second floor / corridor / yard\" or a list of model files as a block of its own."
+    ]
+  }
+}
