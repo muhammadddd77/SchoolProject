@@ -1,6 +1,8 @@
 // «С утра до вечера»: the school in the light of one day. The visitor moves the sun along the path it has
 // over Dushanbe on 22 September; the pictures are renders of the model (tools/renders.mjs light).
 
+import { underlay } from "./previews.js";
+
 /** The hours of the pictures images/light/<shape>-<n>.webp. */
 export const TIMES = [6.75, 8.25, 10, 12, 15, 17.25, 18.2, 19];
 /** From here on the lamps burn and the page wears its evening colours. */
@@ -63,8 +65,12 @@ export function openDay({ box, kind, turn, lines, calm }) {
     const next = sky.clientWidth < sky.clientHeight * 1.25 ? "tall" : "wide";
     if (next === shape) return;
     shape = next;
-    const k = TIMES.findLastIndex(t => t <= now);
-    pictures.forEach((img, i) => (img.fetchPriority = i === k || i === k + 1 ? "high" : "low"));
+    // the hour it opens with and the hour it ends at come first
+    const [k, end] = [now, home()].map(hour => TIMES.findLastIndex(t => t <= hour));
+    pictures.forEach((img, i) => {
+      img.fetchPriority = i === k || i === end ? "high" : "low";
+      underlay(img, `light/${shape}-${i}`, "50% 74%");
+    });
     pictures.forEach((img, i) => (img.src = `images/light/${shape}-${i}.webp`));
   }
 

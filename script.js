@@ -1,6 +1,9 @@
 // The page: languages, day and evening, the first screen, the walk, photos, the map.
 import { TEXTS } from "./texts.js";
 import { openDay } from "./day.js";
+import { underlay } from "./previews.js";
+
+document.querySelectorAll('img[src^="images/photo/"]').forEach(img => underlay(img, `photo/${img.getAttribute("src").match(/([^/]+)-\d+\.webp$/)[1]}`));
 
 const root = document.documentElement;
 const one = (sel, el = document) => el.querySelector(sel);
