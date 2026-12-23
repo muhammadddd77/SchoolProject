@@ -25,7 +25,7 @@ const SHEET = {
 
 /** A model of ours, packed with Draco. */
 export function loadModel(file) {
-  const draco = new DRACOLoader().setDecoderPath(DRACO);
+  const draco = new DRACOLoader().setDecoderPath(DRACO).preload();
   return new GLTFLoader()
     .setDRACOLoader(draco)
     .loadAsync(here(file))

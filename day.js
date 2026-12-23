@@ -51,16 +51,20 @@ export function openDay({ box, kind, turn, lines, calm }) {
   const pictures = TIMES.map(() => {
     const img = new Image();
     img.alt = "";
-    img.loading = "lazy";
     img.decoding = "async";
     sky.append(img);
     return img;
   });
+  // they are fetched one screen ahead, the two that are seen first: the 3D school above needs the line before them
   let shape = "";
+  let near = false;
   function choose() {
+    if (!near) return;
     const next = sky.clientWidth < sky.clientHeight * 1.25 ? "tall" : "wide";
     if (next === shape) return;
     shape = next;
+    const k = TIMES.findLastIndex(t => t <= now);
+    pictures.forEach((img, i) => (img.fetchPriority = i === k || i === k + 1 ? "high" : "low"));
     pictures.forEach((img, i) => (img.src = `images/light/${shape}-${i}.webp`));
   }
 
@@ -157,6 +161,8 @@ export function openDay({ box, kind, turn, lines, calm }) {
   new IntersectionObserver(async (list, self) => {
     if (!list.some(e => e.isIntersecting)) return;
     self.disconnect();
+    near = true; // a link can lead here at once
+    choose();
     await Promise.race([Promise.all(pictures.map(img => img.decode().catch(() => {}))), new Promise(r => setTimeout(r, 4000))]);
     if (started) return;
     started = true;
@@ -164,7 +170,12 @@ export function openDay({ box, kind, turn, lines, calm }) {
   }, { rootMargin: "0px 0px -8% 0px" }).observe(path);
 
   new ResizeObserver(choose).observe(sky);
-  choose();
+  new IntersectionObserver((list, self) => {
+    if (!list.at(-1).isIntersecting) return;
+    self.disconnect();
+    near = true;
+    choose();
+  }, { rootMargin: "100% 0px" }).observe(sky);
   set(now);
   return {
     tell,
